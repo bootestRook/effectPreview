@@ -1,0 +1,5 @@
+node_modules/
+/src/.work/
+/src/.impeccable/review/
+__pycache__/
+*.pyc
