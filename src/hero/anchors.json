@@ -1,0 +1,135 @@
+[
+  {
+    "label": "右手武器",
+    "key": "DM_ACTOR_R_WEAPON",
+    "id": 12,
+    "bone": 55,
+    "group": "角色骨骼"
+  },
+  {
+    "label": "胸口",
+    "key": "DM_ACTOR_BREAST",
+    "id": 5,
+    "bone": 26,
+    "group": "角色骨骼"
+  },
+  {
+    "label": "头顶",
+    "key": "DM_ACTOR_HEAD",
+    "id": 6,
+    "bone": 25,
+    "group": "角色骨骼"
+  },
+  {
+    "label": "武器目标",
+    "key": "DM_ACTOR_WEAPON_TARGET",
+    "id": 13,
+    "bone": 57,
+    "group": "角色骨骼"
+  },
+  {
+    "label": "武器目标基点",
+    "key": "DM_ACTOR_WEAPON_TARGET_BASE",
+    "id": 14,
+    "bone": 79,
+    "group": "角色骨骼"
+  },
+  {
+    "label": "脚底",
+    "key": "DM_ACTOR_S_ROOT",
+    "id": 1,
+    "group": "固定挂点",
+    "dx": 0,
+    "dy": 0,
+    "scale": 1
+  },
+  {
+    "label": "胸口",
+    "key": "DM_ACTOR_S_BREAST",
+    "id": 2,
+    "group": "固定挂点",
+    "dx": 0,
+    "dy": -13.125,
+    "scale": 1
+  },
+  {
+    "label": "头顶",
+    "key": "DM_ACTOR_S_HEAD",
+    "id": 3,
+    "group": "固定挂点",
+    "dx": 0,
+    "dy": -26.25,
+    "scale": 1
+  },
+  {
+    "label": "核心",
+    "key": "DM_CORE_S_ROOT",
+    "id": 100,
+    "group": "固定挂点",
+    "dx": 72.0,
+    "dy": -44.0,
+    "scale": 0.8
+  },
+  {
+    "label": "超武一",
+    "key": "DM_ULTRAWEAPON1_S_ROOT",
+    "id": 500,
+    "group": "固定挂点",
+    "dx": 0,
+    "dy": 0,
+    "scale": 1
+  },
+  {
+    "label": "超武二",
+    "key": "DM_ULTRAWEAPON2_S_ROOT",
+    "id": 501,
+    "group": "固定挂点",
+    "dx": 0,
+    "dy": 0,
+    "scale": 1
+  },
+  {
+    "label": "脚底",
+    "key": "DM_ACTOR_S_ROOT",
+    "id": 1,
+    "group": "战斗逻辑",
+    "dx": 0,
+    "dy": -11.25,
+    "scale": 1
+  },
+  {
+    "label": "胸口",
+    "key": "DM_ACTOR_S_BREAST",
+    "id": 2,
+    "group": "战斗逻辑",
+    "dx": 0,
+    "dy": -24.375,
+    "scale": 1
+  },
+  {
+    "label": "头顶",
+    "key": "DM_ACTOR_S_HEAD",
+    "id": 3,
+    "group": "战斗逻辑",
+    "dx": 0,
+    "dy": -37.5,
+    "scale": 1
+  },
+  {
+    "label": "核心",
+    "key": "DM_CORE_S_ROOT",
+    "id": 100,
+    "group": "战斗逻辑",
+    "dx": 72.0,
+    "dy": -55.25,
+    "scale": 1
+  },
+  {
+    "label": "武器目标基点",
+    "key": "DM_ACTOR_S_WEAPON_TARGET_BASE",
+    "id": 18,
+    "group": "战斗逻辑",
+    "dx": 0,
+    "dy": -11.25
+  }
+]

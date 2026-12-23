@@ -1,0 +1,11 @@
+{
+  "name": "t8-skill-preview",
+  "private": true,
+  "scripts": {
+    "build": "python src/tools/build.py",
+    "test": "node src/tools/test.cjs logic"
+  },
+  "dependencies": {
+    "playwright-core": "^1.61.0"
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T03:23:40.947Z",
+  "title": "Design System: T8 · 技能特效预演",
+  "extensions": {
+    "colorMeta": {
+      "base": {
+        "role": "neutral",
+        "displayName": "底色",
+        "tonalRamp": [
+          "oklch(15% 0.0076 248.21)",
+          "oklch(26% 0.0076 248.21)",
+          "oklch(38% 0.0076 248.21)",
+          "oklch(49% 0.0076 248.21)",
+          "oklch(61% 0.0076 248.21)",
+          "oklch(72% 0.0076 248.21)",
+          "oklch(84% 0.0076 248.21)",
+          "oklch(95% 0.0076 248.21)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "控件底色",
+        "tonalRamp": [
+          "oklch(15% 0.0111 254.03)",
+          "oklch(26% 0.0111 254.03)",
+          "oklch(38% 0.0111 254.03)",
+          "oklch(49% 0.0111 254.03)",
+          "oklch(61% 0.0111 254.03)",
+          "oklch(72% 0.0111 254.03)",
+          "oklch(84% 0.0111 254.03)",
+          "oklch(95% 0.0111 254.03)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "分隔线",
+        "tonalRamp": [
+          "oklch(15% 0.0128 238.88)",
+          "oklch(26% 0.0128 238.88)",
+          "oklch(38% 0.0128 238.88)",
+          "oklch(49% 0.0128 238.88)",
+          "oklch(61% 0.0128 238.88)",
+          "oklch(72% 0.0128 238.88)",
+          "oklch(84% 0.0128 238.88)",
+          "oklch(95% 0.0128 238.88)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "辅助文字",
+        "tonalRamp": [
+          "oklch(15% 0.0106 238.56)",
+          "oklch(26% 0.0106 238.56)",
+          "oklch(38% 0.0106 238.56)",
+          "oklch(49% 0.0106 238.56)",
+          "oklch(61% 0.0106 238.56)",
+          "oklch(72% 0.0106 238.56)",
+          "oklch(84% 0.0106 238.56)",
+          "oklch(95% 0.0106 238.56)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "正文",
+        "tonalRamp": [
+          "oklch(15% 0.0119 79.78)",
+          "oklch(26% 0.0119 79.78)",
+          "oklch(38% 0.0119 79.78)",
+          "oklch(49% 0.0119 79.78)",
+          "oklch(61% 0.0119 79.78)",
+          "oklch(72% 0.0119 79.78)",
+          "oklch(84% 0.0119 79.78)",
+          "oklch(95% 0.0119 79.78)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "暖金",
+        "tonalRamp": [
+          "oklch(15% 0.0955 82.07)",
+          "oklch(26% 0.0955 82.07)",
+          "oklch(38% 0.0955 82.07)",
+          "oklch(49% 0.0955 82.07)",
+          "oklch(61% 0.0955 82.07)",
+          "oklch(72% 0.0955 82.07)",
+          "oklch(84% 0.0955 82.07)",
+          "oklch(95% 0.0955 82.07)"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "输入框底色",
+        "tonalRamp": [
+          "oklch(15% 0.0097 248.23)",
+          "oklch(26% 0.0097 248.23)",
+          "oklch(38% 0.0097 248.23)",
+          "oklch(49% 0.0097 248.23)",
+          "oklch(61% 0.0097 248.23)",
+          "oklch(72% 0.0097 248.23)",
+          "oklch(84% 0.0097 248.23)",
+          "oklch(95% 0.0097 248.23)"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "选中行",
+        "tonalRamp": [
+          "oklch(15% 0.0199 76.67)",
+          "oklch(26% 0.0199 76.67)",
+          "oklch(38% 0.0199 76.67)",
+          "oklch(49% 0.0199 76.67)",
+          "oklch(61% 0.0199 76.67)",
+          "oklch(72% 0.0199 76.67)",
+          "oklch(84% 0.0199 76.67)",
+          "oklch(95% 0.0199 76.67)"
+        ]
+      },
+      "marker": {
+        "role": "secondary",
+        "displayName": "选中挂点",
+        "tonalRamp": [
+          "oklch(15% 0.1407 91.78)",
+          "oklch(26% 0.1407 91.78)",
+          "oklch(38% 0.1407 91.78)",
+          "oklch(49% 0.1407 91.78)",
+          "oklch(61% 0.1407 91.78)",
+          "oklch(72% 0.1407 91.78)",
+          "oklch(84% 0.1407 91.78)",
+          "oklch(95% 0.1407 91.78)"
+        ]
+      },
+      "bone": {
+        "role": "secondary",
+        "displayName": "角色骨骼",
+        "tonalRamp": [
+          "oklch(15% 0.1089 181.10)",
+          "oklch(26% 0.1089 181.10)",
+          "oklch(38% 0.1089 181.10)",
+          "oklch(49% 0.1089 181.10)",
+          "oklch(61% 0.1089 181.10)",
+          "oklch(72% 0.1089 181.10)",
+          "oklch(84% 0.1089 181.10)",
+          "oklch(95% 0.1089 181.10)"
+        ]
+      },
+      "fixed": {
+        "role": "secondary",
+        "displayName": "固定挂点",
+        "tonalRamp": [
+          "oklch(15% 0.0017 247.84)",
+          "oklch(26% 0.0017 247.84)",
+          "oklch(38% 0.0017 247.84)",
+          "oklch(49% 0.0017 247.84)",
+          "oklch(61% 0.0017 247.84)",
+          "oklch(72% 0.0017 247.84)",
+          "oklch(84% 0.0017 247.84)",
+          "oklch(95% 0.0017 247.84)"
+        ]
+      },
+      "logic": {
+        "role": "secondary",
+        "displayName": "战斗逻辑",
+        "tonalRamp": [
+          "oklch(15% 0.1168 51.78)",
+          "oklch(26% 0.1168 51.78)",
+          "oklch(38% 0.1168 51.78)",
+          "oklch(49% 0.1168 51.78)",
+          "oklch(61% 0.1168 51.78)",
+          "oklch(72% 0.1168 51.78)",
+          "oklch(84% 0.1168 51.78)",
+          "oklch(95% 0.1168 51.78)"
+        ]
+      }
+    },
+    "motion": [
+      {
+        "name": "Unity 特效",
+        "value": "30fps",
+        "purpose": "遮挡与发光分层回放"
+      },
+      {
+        "name": "战斗逻辑",
+        "value": "15Hz",
+        "purpose": "弹道与命中判定"
+      },
+      {
+        "name": "技能切换",
+        "value": "0.15s",
+        "purpose": "底色与边框过渡"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "紧凑三列",
+        "value": "(max-width:1020px)"
+      },
+      {
+        "name": "弹出技能库",
+        "value": "(max-width:905px)"
+      },
+      {
+        "name": "单列布局",
+        "value": "(max-width:760px)"
+      },
+      {
+        "name": "低矮窗口",
+        "value": "(max-height:748px) and (min-width:761px)"
+      }
+    ],
+    "focus": {
+      "outline": "2px solid #f1cc88",
+      "outlineOffset": "3px",
+      "fieldOffset": "-3px"
+    },
+    "shadows": [
+      {
+        "name": "技能库遮罩",
+        "value": "0 0 0 150vmax #06080bcc",
+        "purpose": "窄屏打开技能库时压暗背景。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "技能搜索",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "按名称、分组或编号筛选。",
+      "html": "<div class=\"ds-box\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\"/><path d=\"m15 15 6 6\"/></svg><input aria-label=\"搜索技能名或编号\" placeholder=\"搜索技能名或编号\"></div>",
+      "css": ".ds-box{display:flex;align-items:center;gap:8px;background:#131619;color:#f3eee6;font:14px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;font-variant-numeric:tabular-nums}.ds-box input,.ds-box button,.ds-box select{font:inherit;color:inherit;border:0;background:transparent}.ds-box button,.ds-box select{cursor:pointer;border-radius:7px}.ds-box button:focus-visible,.ds-box select:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}.ds-box button:active{filter:brightness(.9)}.ds-box svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.ds-box{border:1px solid #434a51;background:#1c2024;border-radius:7px}.ds-box:focus-within{border-color:#f1cc88}.ds-box input{min-width:0;width:100%;outline:none;caret-color:#f1cc88}.ds-box{gap:9px;padding:0 10px}.ds-box svg{color:#afb6bb}.ds-box input{height:40px}.ds-box input::placeholder{color:#a2aab1}"
+    },
+    {
+      "name": "重新施放",
+      "kind": "button",
+      "refersTo": "replay",
+      "description": "从零秒播放当前技能。",
+      "html": "<button class=\"ds-button ds-replay\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 10a8 8 0 1 1 1.8 7M4 4v6h6\"/></svg>重新施放</button>",
+      "css": ".ds-button{font:600 15px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;border-radius:7px;height:46px}.ds-button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ds-button:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}@media(hover:hover){.ds-button:hover{filter:brightness(1.09)}}.ds-button:active{filter:brightness(.9)}.ds-replay{background:#f1cc88;color:#322616;width:calc(66% - 10px)}"
+    },
+    {
+      "name": "暂停",
+      "kind": "button",
+      "refersTo": "pause",
+      "description": "暂停后显示继续。",
+      "html": "<button class=\"ds-button ds-pause\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5V19 M16 5V19\"/></svg>暂停</button>",
+      "css": ".ds-button{font:600 15px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;border-radius:7px;height:46px}.ds-button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ds-button:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}@media(hover:hover){.ds-button:hover{filter:brightness(1.09)}}.ds-button:active{filter:brightness(.9)}.ds-pause{background:#2b3036;color:#f4f2ed;width:34%}"
+    },
+    {
+      "name": "播放速度",
+      "kind": "button",
+      "refersTo": "rate",
+      "description": "浅灰底标记当前倍速。",
+      "html": "<div class=\"ds-rates\" role=\"group\" aria-label=\"播放速度\"><button class=\"ds-button\" aria-pressed=\"false\">0.25×</button><button class=\"ds-button\" aria-pressed=\"false\">0.5×</button><button class=\"ds-button\" aria-pressed=\"true\">1×</button></div>",
+      "css": ".ds-button{font:600 15px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;border-radius:7px;height:46px}.ds-button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ds-button:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}@media(hover:hover){.ds-button:hover{filter:brightness(1.09)}}.ds-button:active{filter:brightness(.9)}.ds-rates{display:inline-flex;gap:3px;padding:3px;background:#202429;border-radius:7px}.ds-rates button{height:30px;min-width:54px;border-radius:5px;background:transparent;color:#afb6bb;font-size:13px;font-weight:400}.ds-rates [aria-pressed=true]{color:white;background:#3c4146;font-weight:600}"
+    },
+    {
+      "name": "循环施放",
+      "kind": "input",
+      "refersTo": "loop",
+      "description": "默认开启。",
+      "html": "<label class=\"ds-loop\"><input type=\"checkbox\" checked>循环施放</label>",
+      "css": ".ds-loop{display:inline-flex;align-items:center;gap:8px;min-height:36px;background:#131619;color:#e5e5df;font:14px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;cursor:pointer}.ds-loop input{margin:0;width:17px;height:17px;accent-color:#f1cc88;cursor:pointer}.ds-loop input:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}"
+    },
+    {
+      "name": "施放进度",
+      "kind": "custom",
+      "refersTo": "progress",
+      "description": "短线标记命中，圆点表示当前时间。",
+      "html": "<div class=\"ds-seek\" role=\"slider\" aria-label=\"施放进度\" aria-valuenow=\"40\" tabindex=\"0\"><div class=\"ds-track\"><div class=\"ds-fill\"></div><i></i></div></div>",
+      "css": ".ds-seek{width:100%;max-width:342px;padding:13px 0 17px;background:#131619;cursor:pointer}.ds-seek:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}.ds-track,.ds-fill{position:relative;height:5px;border-radius:3px;background:#3b4047}.ds-fill{width:40%;background:#f1cc88}.ds-fill:after{content:\"\";width:12px;height:12px;position:absolute;top:50%;right:0;border-radius:50%;background:#f8d595;transform:translate(50%,-50%)}.ds-track i{position:absolute;top:-1px;left:32%;height:7px;width:2px;background:#f5e3c4}"
+    },
+    {
+      "name": "预演设置",
+      "kind": "nav",
+      "refersTo": "tab-selected",
+      "description": "切换技能设置与角色挂点。",
+      "html": "<div class=\"ds-box\"><button aria-pressed=\"true\">技能设置</button><button aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"7.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><path d=\"M12 2v4m0 12v4M2 12h4m12 0h4\"/></svg>角色挂点</button></div>",
+      "css": ".ds-box{display:flex;align-items:center;gap:8px;background:#131619;color:#f3eee6;font:14px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;font-variant-numeric:tabular-nums}.ds-box input,.ds-box button,.ds-box select{font:inherit;color:inherit;border:0;background:transparent}.ds-box button,.ds-box select{cursor:pointer;border-radius:7px}.ds-box button:focus-visible,.ds-box select:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}.ds-box button:active{filter:brightness(.9)}.ds-box svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.ds-box{gap:25px;border-bottom:1px solid #373e43}.ds-box button{display:flex;align-items:center;gap:6px;padding:0;height:41px;border-radius:0;color:#afb6bb;font-size:15px;font-weight:500;border-bottom:2px solid transparent}.ds-box button[aria-pressed=true]{color:#f1cc88;border-color:#f1cc88}"
+    },
+    {
+      "name": "冷却时间",
+      "kind": "input",
+      "refersTo": "cooldown",
+      "description": "当前技能独立调整，步长 0.1 秒。",
+      "html": "<div class=\"ds-box\"><button aria-label=\"减少 0.1 秒\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><div><input inputmode=\"decimal\" aria-label=\"冷却时间\" value=\"6.2\"><span>秒</span></div><button aria-label=\"增加 0.1 秒\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg></button></div>",
+      "css": ".ds-box{display:flex;align-items:center;gap:8px;background:#131619;color:#f3eee6;font:14px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;font-variant-numeric:tabular-nums}.ds-box input,.ds-box button,.ds-box select{font:inherit;color:inherit;border:0;background:transparent}.ds-box button,.ds-box select{cursor:pointer;border-radius:7px}.ds-box button:focus-visible,.ds-box select:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}.ds-box button:active{filter:brightness(.9)}.ds-box svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.ds-box{border:1px solid #434a51;background:#1c2024;border-radius:7px}.ds-box:focus-within{border-color:#f1cc88}.ds-box input{min-width:0;width:100%;outline:none;caret-color:#f1cc88}.ds-box{box-sizing:border-box;height:44px;gap:5px}.ds-box button{display:grid;place-items:center;width:48px;align-self:stretch}.ds-box div{flex:1;position:relative;border-inline:1px solid #40474d;display:flex;align-items:center}.ds-box input{box-sizing:border-box;text-align:center;height:26px;font-weight:600;font-size:18px;padding-inline:30px}.ds-box span{position:absolute;right:12px;color:#afb6bb}@media(hover:hover){.ds-box button:hover{filter:brightness(1.09)}}"
+    },
+    {
+      "name": "试挂特效",
+      "kind": "input",
+      "refersTo": "point-select",
+      "description": "默认只看挂点，选择特效后从头试播。",
+      "html": "<div class=\"ds-box\"><label for=\"ds-sample\">试挂特效</label><select id=\"ds-sample\"><option>只看挂点</option><option>飞剑出手闪光</option><option>离火诀 · 爆炸</option><option>玄冰刺 · 碎冰</option><option>天雷引 · 麻痹</option><option>天雷引 · 落雷</option></select></div>",
+      "css": ".ds-box{display:flex;align-items:center;gap:8px;background:#131619;color:#f3eee6;font:14px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;font-variant-numeric:tabular-nums}.ds-box input,.ds-box button,.ds-box select{font:inherit;color:inherit;border:0;background:transparent}.ds-box button,.ds-box select{cursor:pointer;border-radius:7px}.ds-box button:focus-visible,.ds-box select:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}.ds-box button:active{filter:brightness(.9)}.ds-box svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.ds-box{justify-content:space-between;color:#e5e5df}.ds-box select{background:#1c2024;border:1px solid #434a51;height:38px;padding:0 9px;min-width:0;max-width:72%;flex:1}"
+    },
+    {
+      "name": "挂点逐帧",
+      "kind": "custom",
+      "refersTo": "frame",
+      "description": "上帧和下帧之间显示坐标、动作和帧号。",
+      "html": "<div class=\"ds-box\"><button aria-label=\"上一帧\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 5v14 M19 5 9 12l10 7Z\"/></svg></button><output>X 375.0   Y 1220.3   idle1 · 1 帧</output><button aria-label=\"下一帧\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 5v14 M5 5l10 7-10 7Z\"/></svg></button></div>",
+      "css": ".ds-box{display:flex;align-items:center;gap:8px;background:#131619;color:#f3eee6;font:14px/1.45 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;font-variant-numeric:tabular-nums}.ds-box input,.ds-box button,.ds-box select{font:inherit;color:inherit;border:0;background:transparent}.ds-box button,.ds-box select{cursor:pointer;border-radius:7px}.ds-box button:focus-visible,.ds-box select:focus-visible{outline:2px solid #f1cc88;outline-offset:3px}.ds-box button:active{filter:brightness(.9)}.ds-box svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.ds-box{justify-content:space-between;gap:4px}.ds-box button{display:grid;place-items:center;width:40px;height:34px;color:#f1cc88;background:#202429}.ds-box svg{width:16px;height:16px}.ds-box output{font-size:12px;color:#dbe0e3;white-space:pre;text-align:center}"
+    }
+  ],
+  "narrative": {
+    "northStar": "宗门演武",
+    "overview": "关卡 1001 沿用 T8 原版地图、城墙、主角、怪物和战斗 HUD。12 个目标原地待机，便于对照三种核心技能和飞剑普攻的轨迹与命中位置。",
+    "keyCharacteristics": [
+      "技能库按组检索，画内技能槽与画外选择同步。",
+      "每项技能独立设置冷却，时间轴标出当前技能的命中时刻。",
+      "角色挂点单独查看，试挂与逐帧共用战场时间轴。"
+    ],
+    "rules": [
+      {
+        "name": "暖金强调",
+        "body": "深灰底配米白正文和浅灰说明。暖金突出重新施放、进度、当前页签和键盘焦点。技能选中行用暖褐底与金边，HUD 同步描金。核心技能的冷却遮罩呈扇形，飞剑的遮罩横向收缩。",
+        "section": "colors"
+      },
+      {
+        "name": "挂点识别",
+        "body": "选中点用金色准星，角色骨骼用青色，固定挂点用白色，战斗逻辑点用橙色。深色描边保持标记在明亮特效上可见。",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "切换技能时保持阵型和画布坐标一致。",
+      "空格键优先触发已聚焦的按钮，在普通页面区域暂停或继续。",
+      "切回技能设置时移除挂点标记与试挂特效。"
+    ],
+    "donts": [
+      "禁止用悬停文字、气泡或浮层解释操作。"
+    ]
+  }
+}

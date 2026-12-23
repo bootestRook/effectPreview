@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<!-- THESIS  以同一战场对照多种技能与角色动作。
+OWN-WORLD  原版宗门演武与战斗 HUD，画外暖金色选中态。
+STORY  搜索技能，调整冷却，暂停定位，选择角色挂点试播。
+FIRST VIEWPORT  技能库、完整战场、播放和挂点控制。窄屏按需打开技能库。
+FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>T8 · 技能特效预演</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<main>
+  <section id="library" aria-label="技能库">
+    <header><h1>技能特效预演</h1><button id="closeLibrary" aria-label="关闭技能库"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+      <input id="query" type="text" autocomplete="off" placeholder="搜索技能名或编号" aria-label="搜索技能名或编号">
+      <button id="clear" aria-label="清空搜索" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <nav id="catalog" aria-label="选择预演技能"></nav>
+    <footer><span><kbd>/</kbd>搜索</span><span><kbd>R</kbd>重放</span><span><kbd>空格</kbd>暂停</span></footer>
+  </section>
+  <section id="field" aria-label="宗门演武，750 × 1334">
+    <canvas id="actors" width="750" height="1334"></canvas>
+    <canvas id="hud" width="750" height="1334"></canvas>
+    <button id="castArea" aria-label="重新施放当前技能"></button>
+    <button id="gamePause" aria-label="暂停"></button>
+    <div id="slots"></div>
+    <div role="status" id="loading">正在载入宗门演武…</div>
+  </section>
+  <aside aria-label="预演控制">
+    <div class="identity">
+      <div id="chosenIcon"></div>
+      <div><h2 id="chosen"></h2><span id="entry"></span></div>
+      <span class="resolution">750 × 1334</span>
+      <button id="openLibrary" aria-controls="library" aria-expanded="false">切换技能<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+    <section class="controls" aria-label="播放控制">
+      <div class="readout"><b id="phase"></b><span><b id="elapsed">0.00</b> / <span id="period"></span> 秒</span></div>
+      <div id="seek" role="slider" aria-label="施放进度" aria-valuemin="0" aria-valuenow="0" tabindex="0">
+        <div class="track"><div id="fill"></div><div id="marks"></div></div>
+      </div>
+      <div class="actions">
+        <button id="replay"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg>重新施放</button>
+        <button id="pause"><svg viewBox="0 0 24 24"><path id="playIcon"/></svg><span>暂停</span></button>
+      </div>
+      <div class="options">
+        <div id="rates" role="group" aria-label="播放速度">
+          <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
+        </div>
+        <label><input id="loop" type="checkbox" checked>循环施放</label>
+      </div>
+    </section>
+    <div class="tabs" role="group" aria-label="查看预演设置">
+      <button id="playTab" aria-pressed="true" aria-controls="settings">技能设置</button>
+      <button id="anchorTab" aria-pressed="false" aria-controls="attachments"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>角色挂点</button>
+    </div>
+    <section id="settings" aria-label="技能设置">
+      <div class="split"><label for="cooldown">冷却时间</label><button id="resetCd">恢复默认</button></div>
+      <div class="stepper">
+        <button id="decrease" aria-label="减少 0.1 秒"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <div><input id="cooldown" type="text" inputmode="decimal" autocomplete="off" aria-describedby="cdStatus"><span>秒</span></div>
+        <button id="increase" aria-label="增加 0.1 秒"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <div id="cdStatus"><span id="defaultCd"></span><span id="actualCd"></span></div>
+      <label id="withBasic"><input type="checkbox" id="basic">同时释放飞剑普攻</label>
+      <dl id="parameters"></dl>
+    </section>
+    <section id="attachments" aria-label="角色挂点" hidden>
+      <label class="pair">角色挂点<select id="point"></select></label>
+      <output id="pointName"></output>
+      <div id="focusView"><canvas id="detail" width="660" height="306" aria-label="角色挂点特写"></canvas></div>
+      <div class="frames">
+        <button id="prevFrame" aria-label="上一帧"><svg viewBox="0 0 24 24"><path d="M5 5v14 M19 5 9 12l10 7Z"/></svg></button>
+        <output id="coords"></output>
+        <button id="nextFrame" aria-label="下一帧"><svg viewBox="0 0 24 24"><path d="M19 5v14 M5 5l10 7-10 7Z"/></svg></button>
+      </div>
+      <label class="pair">试挂特效<select id="sample">
+        <option value="">只看挂点</option><option value="castFlash">飞剑出手闪光</option>
+        <option value="burst">离火诀 · 爆炸</option><option value="shard">玄冰刺 · 碎冰</option>
+        <option value="shock">天雷引 · 麻痹</option><option value="thunder">天雷引 · 落雷</option>
+      </select></label>
+      <div class="split"><label><input type="checkbox" id="allPoints">显示全部挂点</label><label><input type="checkbox" id="rotate">跟随旋转</label></div>
+    </section>
+  </aside>
+</main>
+<script src="data.js"></script>
+<script src="battle.js"></script>
+<script src="anchors.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>
