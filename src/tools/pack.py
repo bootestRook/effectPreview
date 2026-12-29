@@ -10,6 +10,7 @@ from xml.etree import ElementTree as XML
 import yaml
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from build import save_data
 
 root = Path(__file__).resolve().parents[1]
 prev = root / 'scene'
@@ -165,8 +166,6 @@ skills.append(dict(weaponRatio=round(100*weapon_attrs[148]),id=sid,name='飞剑'
     projectileScale=fp(b['m_bulletEffect']['m_scale']),flash=paths[1,sid,fx['m_effectInfo']['m_effectGroupID']],
     flashScale=fp(fx['m_effectInfo']['m_scale']),flashLife=fp(fx['m_effectInfo']['m_lifeTime']),
     flashPoint=fx['m_position']['m_dummyParam']['m_pos'],flashDelay=fp(fx['m_triggleStart']['m_eventTime'])))
-assert len({s['id'] for s in skills})==len(skills)
-
 # Reuse the original BattleMainUI rectangles and sprite pivots, refreshing resources from the client.
 scene = json.loads(text(prev/'layout.js').split('=',1)[1].strip().rstrip(';'))
 origins = json.loads(text(prev/'sources.json'))['files']
@@ -267,7 +266,7 @@ def fonts():
     return result
 
 def effects():
-    manifest={s['flight']:s['projectile'] for s in skills if s['flight']}
+    manifest={s['flight']:s['projectile'] for s in skills if s.get('flight')}
     for skill in skills:
         if 'hit' in skill:
             manifest[dict(burst='burst',pierce='shard',lightning='thunder')[skill['mode']]]=skill['hit']
@@ -281,14 +280,9 @@ def effects():
         clips[name]=b64((root/'fx'/(name+'.gz')).read_bytes())
     return clips
 
-def compact(obj):
-    return json.dumps(obj,separators=(',',':'),ensure_ascii=False)
-
 clips=effects()
 images={}
 embed(scene)
-(root/'parameters.json').write_text(json.dumps(skills,ensure_ascii=False,indent=2),encoding='utf-8')
-data='const scene='+compact(scene)+';\nconst imagesData='+compact(images)+';\nconst clipsData='+compact(clips)+';'
+save_data(scene,images,clips)
 (root/'fonts.css').write_text(fonts(),encoding='utf-8')
-(root/'data.js').write_text(data,encoding='utf-8')
 print('Imported', len(images),'images,',len(clips),'clips,',len(skills),'skills')

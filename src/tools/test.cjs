@@ -8,7 +8,7 @@ const source=fs.readFileSync(html,'utf8');
 assert(!/requestPointerLock|setPointerCapture|ClipCursor|setCapture\(|cursor:\s*none|title\s*=/i.test(source));
 assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
 (async()=>{
- const browser=await chromium.launch({headless:true,executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+ const browser=await chromium.launch({headless:true,channel:'chrome',
  args:['--disable-features=PointerLock','--disable-background-networking','--disable-sync','--disable-extensions','--no-first-run']});
  try {
  const page=await browser.newPage({deviceScaleFactor:0.75,viewport:{width:1280,height:862},reducedMotion:'no-preference'});
@@ -37,9 +37,43 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
  });
  console.log(JSON.stringify(report));
  assert(report.canvases.every(([w,h])=>w===750&&h===1334));
- assert.deepEqual(report.hits.map(h=>h.length),[3,4,2,1]);
+ assert.deepEqual(report.hits.slice(0,4).map(h=>h.length),[3,4,2,1]);
+ assert.deepEqual(report.timings[0],[6.2,96,2/15,4/15,11/15]);
+ assert.deepEqual(report.timings[1],[4.1,64,2/15,3/15,12/15]);
+ assert.deepEqual(report.hits[1].map(h=>h[3]),[6,9,10,12]);
  assert.deepEqual(report.hits[2].map(h=>h[3]),[8,10]);
  assert(report.fonts && report.hover===0);
+ await require('./test-compact.cjs')(page);
+ const full=await page.evaluate(()=>{
+   $('fullCast').click();
+   const differences=[];
+   const read=()=>actors.getImageData(215,840,320,400).data;
+   // At 30 Hz, frame 7 is the last sample before the 250 ms cut-off.
+   const frames=[[0,2],[0,5],[0,6],[0,7],[1,3],[1,5],[1,6],[1,7],[2,3],[2,4],[2,6],[2,7],
+     [0,7.5],[1,7.5],[2,7.5],[0,9],[1,11],[2,12],[3,5]];
+   for(const [i,frame] of frames) {
+     select(i,true);
+     jump(frame/30);
+     if($('coreOptions').hidden!==(i===3) || !$('castFx').checked ||
+          $('fullCast').getAttribute('aria-pressed')!=='true')throw Error('cast option');
+     const on=read();
+     $('castFx').click();
+     const off=read();
+     $('castFx').click();
+     // Chrome can change antialiasing when frequent pixel reads switch canvas backends.
+     const delta=read().reduce((sum,v,n)=>sum+Math.abs(v-on[n]),0)/on.length;
+     if(!paused || t!==frame/30 || delta>.5)throw Error('cast toggle changed frame');
+     let count=0;
+     // The last frame is a dim tail behind the projectile.
+     const channel=i===0?0:2,threshold=frame===7?10:40;
+     for(let n=channel;n<on.length;n+=4)if(on[n]-off[n]>threshold)count++;
+     differences.push(count);
+   }
+   return differences;
+ });
+ console.log('Full cast highlights for fire, ice, thunder, then after casting and during basic attack',full);
+ assert(full.slice(0,12).every(n=>n>300));
+ assert.deepEqual(full.slice(12),[0,0,0,0,0,0,0]);
  const test=await page.evaluate(()=>{
     const summary=[];
     for(let i=0;i<4;i++) {
@@ -149,6 +183,7 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
  assert(await page.evaluate(()=>period()>=current.end));
  await page.reload();
  await page.waitForSelector('#field[data-ready=true]',{timeout:12000});
+ await press('#rotationCast');
  assert.equal(await page.evaluate(()=>current.cd),0);
  await press('#resetCd');
  assert.equal(await page.evaluate(()=>current.interval),6.4);
@@ -211,10 +246,13 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
  await press('#loop');
  await page.evaluate(()=>document.activeElement.blur());
  const viewports=[['desktop',1280,862,0,.59],['anchors',1320,812,3,.35],['mobile',390,844,2,.56],
+  ['charge-mobile',390,844,4,.85],['charge-laptop',1366,640,4,.85],
   ['library',390,844,1,.48],['native',750,1334,1,.49],['laptop',1366,640,3,.36],['narrow',940,720,1,.58]];
  for(const [name,width,height,i,time] of viewports) {
    await page.setViewportSize({width,height});
-   const layout=await page.evaluate(([name,i,time])=>{
+   const layout=await page.evaluate(async ([name,i,time])=>{
+     // Let the media query's resize handler reset the library before opening it for inspection.
+     await new Promise(requestAnimationFrame);
      libraryOpen(false);
      select(i); t=time;cancelAnimationFrame(raf);
      $('sample').value=name==='anchors'?'shock':'';
@@ -248,9 +286,13 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
       await page.evaluate(()=>{$('query').value='';filterList();});
    }
  }
+ await require('./test-charge.cjs')(page);
+ await require('./test-loadout.cjs')(page);
+ await require('./test-rotation.cjs')(page);
  await page.goto(pathToFileURL(path.join(base,'index.html')).href);
  await page.waitForSelector('#field[data-ready=true]',{timeout:12000});
  assert.equal(await page.evaluate(()=>document.fonts.size),2);
+ await press('#rotationCast');
  await press('[aria-label="施放天雷引"]');
  assert(await page.evaluate(()=>!paused&&current.skill.id===3000));
  assert.deepEqual(errors,[]);

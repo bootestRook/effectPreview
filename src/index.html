@@ -17,6 +17,10 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
 <main>
   <section id="library" aria-label="技能库">
     <header><h1>技能特效预演</h1><button id="closeLibrary" aria-label="关闭技能库"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+    <div id="mode" role="group" aria-label="预演模式">
+      <button id="single" aria-pressed="true">单技能</button>
+      <button id="multi" aria-pressed="false">多技能<span id="count" hidden></span></button>
+    </div>
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
       <input id="query" type="text" autocomplete="off" placeholder="搜索技能名或编号" aria-label="搜索技能名或编号">
@@ -28,7 +32,7 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
   <section id="field" aria-label="宗门演武，750 × 1334">
     <canvas id="actors" width="750" height="1334"></canvas>
     <canvas id="hud" width="750" height="1334"></canvas>
-    <button id="castArea" aria-label="重新施放当前技能"></button>
+    <button id="castArea" aria-label="重新施放"></button>
     <button id="gamePause" aria-label="暂停"></button>
     <div id="slots"></div>
     <div role="status" id="loading">正在载入宗门演武…</div>
@@ -37,8 +41,8 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
     <div class="identity">
       <div id="chosenIcon"></div>
       <div><h2 id="chosen"></h2><span id="entry"></span></div>
-      <span class="resolution">750 × 1334</span>
-      <button id="openLibrary" aria-controls="library" aria-expanded="false">切换技能<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="resolution" id="overview">750 × 1334</span>
+      <button id="openLibrary" aria-controls="library" aria-expanded="false"><span id="libraryLabel">切换技能</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
     <section class="controls" aria-label="播放控制">
       <div class="readout"><b id="phase"></b><span><b id="elapsed">0.00</b> / <span id="period"></span> 秒</span></div>
@@ -50,7 +54,7 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
         <button id="pause"><svg viewBox="0 0 24 24"><path id="playIcon"/></svg><span>暂停</span></button>
       </div>
       <div class="options">
-        <div id="rates" role="group" aria-label="播放速度">
+        <div id="rates" class="segments" role="group" aria-label="播放速度">
           <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
         </div>
         <label><input id="loop" type="checkbox" checked>循环施放</label>
@@ -61,6 +65,11 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
       <button id="anchorTab" aria-pressed="false" aria-controls="attachments"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>角色挂点</button>
     </div>
     <section id="settings" aria-label="技能设置">
+      <div id="chargeForm" class="segments" role="group" aria-label="黄金力士形态" hidden>
+        <button aria-pressed="true">低 · 步战</button>
+        <button aria-pressed="false">中 · 骑马</button>
+        <button aria-pressed="false">高 · 战车</button>
+      </div>
       <div class="split"><label for="cooldown">冷却时间</label><button id="resetCd">恢复默认</button></div>
       <div class="stepper">
         <button id="decrease" aria-label="减少 0.1 秒"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -68,7 +77,18 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
         <button id="increase" aria-label="增加 0.1 秒"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
       </div>
       <div id="cdStatus"><span id="defaultCd"></span><span id="actualCd"></span></div>
-      <label id="withBasic"><input type="checkbox" id="basic">同时释放飞剑普攻</label>
+      <div id="coreOptions" class="split">
+        <div class="castOptions">
+          <label><input type="checkbox" id="castFx" checked>施法特效</label>
+          <div id="castStyle" class="segments" role="group" aria-label="施法特效版本">
+            <button id="rotationCast" aria-pressed="false">轮换</button>
+            <button id="compactCast" aria-pressed="true">精简</button>
+            <button id="fullCast" aria-pressed="false">原版</button>
+          </div>
+        </div>
+        <label><input type="checkbox" id="basic">飞剑普攻</label>
+      </div>
+      <label id="chargeLayers" hidden><input type="checkbox" id="chargeLight" checked>飘带与金光</label>
       <dl id="parameters"></dl>
     </section>
     <section id="attachments" aria-label="角色挂点" hidden>
@@ -92,6 +112,16 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
 <script src="data.js"></script>
 <script src="battle.js"></script>
 <script src="anchors.js"></script>
+<script src="cast-fx.js"></script>
+<script src="charge-chariot.js"></script>
+<script src="charge-rig.js"></script>
+<script src="charge-trails.js"></script>
+<script src="charge.js"></script>
+<script src="fire-cast.js"></script>
+<script src="ice-cast.js"></script>
+<script src="thunder-cast.js"></script>
+<script src="compact-cast.js"></script>
+<script src="rotation-cast.js"></script>
 <script src="preview.js"></script>
 </body>
 </html>

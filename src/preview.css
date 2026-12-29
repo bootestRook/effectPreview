@@ -35,7 +35,11 @@ aside,#library{height:min(710px,calc(100dvh - 54px));min-height:574px;flex:none}
 #library{width:var(--side);display:flex;flex-direction:column}
 header,.identity,.split,.readout,.options,#cdStatus,.pair,footer,.group{display:flex;align-items:center;justify-content:space-between}
 .search,.stepper,select{background:#1c2024;border:1px solid #434a51;border-radius:7px}
-.search{margin:24px 0 0;padding:0 10px;display:flex;align-items:center;color:var(--muted);gap:9px}
+#mode{display:flex;gap:3px;margin:20px 0 12px;padding:3px;background:var(--surface);border-radius:7px}
+#mode button{flex:1;height:34px;border-radius:5px;color:var(--muted)}
+#mode [aria-pressed=true]{background:#3c4146;color:var(--ink);font-weight:600}
+#count{margin-left:7px;color:var(--gold);font-size:13px}
+.search{margin:0;padding:0 10px;display:flex;align-items:center;color:var(--muted);gap:9px}
 .search input,.stepper input{background:transparent;min-width:0;border:none;padding:0;width:100%;height:40px;outline:none;color:var(--ink);caret-color:var(--gold)}
 .search:focus-within,.stepper:focus-within{border-color:var(--gold)}
 .search input:focus-visible,.stepper input:focus-visible{outline:none}
@@ -44,7 +48,8 @@ header,.identity,.split,.readout,.options,#cdStatus,.pair,footer,.group{display:
 #catalog{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a6166 var(--base);margin:4px -6px 16px;padding:0 6px}
 .group{font-size:13px;line-height:20px;font-weight:500;color:var(--muted);margin:22px 2px 10px}
 .group span{font-size:12px}
-.skill{position:relative;display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:11px 13px;margin-bottom:6px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.skillRow{position:relative;margin-bottom:6px}
+.skill{position:relative;display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:11px 13px;border:1px solid transparent;transition:background .15s,border-color .15s}
 .skill img,#chosenIcon img{width:48px;height:48px;display:block;object-fit:contain;flex:none;pointer-events:none;user-select:none}
 .skill b{display:block;font-size:16px;font-weight:600}
 .skill small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
@@ -53,6 +58,15 @@ header,.identity,.split,.readout,.options,#cdStatus,.pair,footer,.group{display:
 kbd{display:inline-block;font-family:inherit;font-size:12px;line-height:19px;min-width:21px;text-align:center;border:1px solid #454c51;border-radius:4px;padding:0 4px;color:var(--muted)}
 .skill kbd{margin-left:auto}
 .skill[aria-pressed=true] kbd{border-color:#8d7752;color:var(--gold)}
+.skillRow label{position:absolute;inset:0 0 0 auto;width:44px;justify-content:center}
+.skillRow label:has(:disabled){cursor:default}
+.remaining{margin-left:auto;color:var(--gold);font-size:13px}
+#catalog:not(.multi) :is(.skillRow label,.remaining),.multi kbd{display:none}
+.multi .skill{padding-right:44px;gap:9px}
+.multi .skill>div{min-width:0}
+.multi small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.multi .equipped .skill:not([aria-pressed=true]){background:var(--surface)}
+.multi .equipped .skill::after{content:"";position:absolute;bottom:0;left:6px;right:6px;height:2px;border-radius:2px;background:var(--gold);transform-origin:left;transform:scaleX(var(--progress,0))}
 .empty{color:var(--muted);padding:24px 4px}
 footer{margin-top:auto;border-top:1px solid var(--line);padding:15px 1px 0;color:var(--muted);font-size:12px}
 footer kbd{margin-right:5px}
@@ -77,9 +91,15 @@ aside{width:var(--panel)}
 #replay{background:var(--gold);color:#322616;flex:1}
 #pause,#openLibrary{background:#2b3036;color:#f4f2ed;width:34%}
 .options{margin-top:15px}
-#rates{display:flex;gap:3px;padding:3px;background:var(--surface);border-radius:7px}
-#rates button{min-width:54px;height:30px;color:var(--muted);border-radius:5px;font-size:13px}
-#rates [aria-pressed=true]{background:#3c4146;color:white;font-weight:600}
+.segments{display:flex;gap:3px;padding:3px;background:var(--surface);border-radius:7px}
+.segments button{min-width:45px;height:30px;color:var(--muted);border-radius:5px;font-size:13px}
+.segments [aria-pressed=true]{background:#3c4146;color:white;font-weight:600}
+#rates button{min-width:54px}
+#chargeForm{margin-bottom:12px}
+#chargeForm button{flex:1;height:34px;font-size:14px}
+#chargeForm [aria-pressed=true]{color:var(--gold);background:#453829}
+#chargeForm:not([hidden])~dl{gap:10px;margin-top:8px;padding-top:12px}
+#chargeLayers{font-size:13px;gap:6px;margin-top:4px}
 label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:36px;color:#e5e5df}
 input[type=checkbox]{accent-color:var(--gold);margin:0;width:17px;height:17px;cursor:pointer}
 .tabs{border-bottom:1px solid var(--line);gap:25px;margin-bottom:18px}
@@ -93,7 +113,10 @@ input[type=checkbox]{accent-color:var(--gold);margin:0;width:17px;height:17px;cu
 .stepper span{position:absolute;right:12px;color:var(--muted);pointer-events:none}
 #cdStatus{margin:9px 0 15px;font-size:12px;min-height:18px;gap:6px;flex-wrap:wrap}
 #cdStatus.error{color:#ffb99f}
-#withBasic{width:fit-content}
+#coreOptions{flex-wrap:wrap;column-gap:6px;font-size:13px}
+#coreOptions label{gap:6px}
+.castOptions{display:flex;align-items:center;gap:6px}
+#castStyle button{min-width:38px}
 dl{margin:18px 0 0;padding-top:18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px}
 dt{font-size:13px;color:var(--muted)}
 dd{margin-top:4px;font-size:15px;font-weight:500}
@@ -109,13 +132,15 @@ select{height:38px;padding:0 9px;min-width:0;max-width:72%;flex:1;cursor:pointer
 @media(hover:hover){
  .skill:hover{background:#282d32;border-color:#61666b}
  .skill[aria-pressed=true]:hover{background:#403628;border-color:var(--gold)}
- .actions button:hover,#rates button:hover,.stepper button:hover{filter:brightness(1.09)}
+ .actions button:hover,.segments button:hover,.stepper button:hover{filter:brightness(1.09)}
 }
 @media(max-height:748px) and (min-width:761px){
   aside,#library{height:min(634px,calc(100dvh - 40px))}
   .controls{margin:14px 0}
   .tabs{margin-bottom:12px}
   .skill{padding-block:7px}
+  #mode{margin:10px 0}
+  .group{margin-top:14px}
   #cdStatus{margin:7px 0}
   #focusView{margin-top:6px}
   #detail{height:116px;object-fit:contain}
@@ -139,7 +164,7 @@ select{height:38px;padding:0 9px;min-width:0;max-width:72%;flex:1;cursor:pointer
   #library.open{display:flex}
   #library footer,.resolution{display:none}
   #catalog{margin-bottom:0}
-  .search{margin-top:12px}
+  #mode{margin:12px 0}
 }
 @media(max-width:760px){
   main{display:block;padding:0 0 calc(18px + env(safe-area-inset-bottom))}

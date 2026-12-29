@@ -6,6 +6,7 @@ const hud = $('hud').getContext('2d');
 const art = new Map();
 const effects = new Map();
 const hz=15, scale=scene.pixelsPerUnit;
+const timeEpsilon=1e-9;
 const units = scene.monsters.map(u => {
   const m=scene.models[u.type];
   return {...u,m,cx:u.x,cy:u.y-m.halfHeight,rx:m.halfWidth,ry:m.halfHeight};
@@ -38,10 +39,9 @@ function contact(u,origin,dir,r) {
   return at;
 }
 
-// The nearest row in this fixed formation has one target. The default attack and the three initial skills all choose it.
-function plan(skill,override) {
-  const eligible=units.filter(u=>overlaps(u,...scene.worldOrigin,skill.search*scale));
-  const target=eligible.sort((a,b)=>b.y-a.y)[0];
+function plan(skill,override,form=0) {
+  const target=skill.mode==='charge' ? null : units
+    .filter(u=>overlaps(u,...scene.worldOrigin,skill.search*scale)).sort((a,b)=>b.y-a.y)[0];
   const start=seconds(skill.spawn);
   const cd=override ?? skill.cd;
   const interval=override==null ? seconds(skill.cycle) : Math.max(seconds(1),cd);
@@ -61,7 +61,20 @@ function plan(skill,override) {
       }
     }
   }
-  if(skill.mode==='lightning') {
+  if(skill.mode==='charge') {
+    // The chain across the middle of the wall starts at y=1068. World +Z is screen up.
+    const origin={x:scene.worldOrigin[0],y:1068},dir={x:0,y:-1};
+    const stopAt=start+skill.distance/skill.speed;
+    result.charge={origin,dir,stopAt};
+    result.form=form;
+    phases.push({at:start,name:['跑步冲锋','骑马冲锋','战车冲锋'][form]});
+    for(const u of units) {
+      const distance=contact(u,origin,dir,skill.radius*scale);
+      if(distance>skill.distance*scale)continue;
+      hits.push({u,at:start+seconds(ticks(distance/(skill.speed*scale))),ratio:skill.damage[0]});
+    }
+    hits.sort((a,b)=>a.at-b.at);
+  } else if(skill.mode==='lightning') {
     event('thunder',start,target.x,target.y);
     const at=start+seconds(ticks(skill.strikeDelay));
     for(const u of units) if(overlaps(u,target.x,target.y,skill.radius*scale)) hits.push({u,at,ratio:skill.damage[0]});
@@ -104,7 +117,7 @@ function plan(skill,override) {
     if(skill.mode==='burst') phases.push({at:stopAt,name:'爆炸'});
     result.flight={origin,dir,points,visibleAt,stopAt,key:skill.flight};
   }
-  result.end=Math.max(skill.cast,...hits.map(h=>h.at+.2),
+  result.end=Math.max(skill.cast,result.charge?.stopAt??0,...hits.map(h=>h.at+.2),
     ...events.map(e=>e.at+Math.min(e.life,effects.get(e.key).length/30)));
   if(result.end<cd)phases.push({at:result.end,name:'冷却中'});
   phases.push({at:Math.max(cd,result.end),name:'就绪'});
@@ -129,9 +142,10 @@ function surface(w,h) {
   c.width=w;c.height=h;
   return c.getContext('2d');
 }
-const cache=new Map();
+// The baked clips contain a fixed set of frames. Concurrent casts reuse each pair
+// even when the visible effects together span more than one clip.
 function channels(frame) {
-  if(cache.has(frame))return cache.get(frame);
+  if(frame.channels)return frame.channels;
   const {pixels,w,h}=frame;
   const light=surface(w,h), shade=surface(w,h);
   const a=new ImageData(w,h), b=new ImageData(w,h);
@@ -142,16 +156,15 @@ function channels(frame) {
   }
   light.putImageData(a,0,0);
   shade.putImageData(b,0,0);
-  const pair=[shade.canvas,light.canvas];
-  cache.set(frame,pair);
-  if(cache.size>36)cache.delete(cache.keys().next().value);
-  return pair;
+  frame.channels=[shade.canvas,light.canvas];
+  return frame.channels;
 }
-function particle(key,age,x,y,zoom=1,angle=0) {
+function particle(key,age,x,y,zoom=1,angle=0,opacity=1) {
   const frame=effects.get(key)[Math.floor(age*30+1e-7)];
-  if(!frame)return;
+  if(!frame||!opacity)return;
   const [shade,light]=channels(frame);
   actors.save();
+  actors.globalAlpha*=opacity;
   actors.translate(x,y);
   actors.rotate(angle);
   actors.scale(zoom,zoom);
@@ -160,13 +173,40 @@ function particle(key,age,x,y,zoom=1,angle=0) {
   actors.drawImage(light,frame.x,frame.y);
   actors.restore();
 }
-function flight(p,time) {
+function chargePosition(p,time) {
+  const {origin,dir}=p.charge;
+  const travel=(time-p.start)*p.skill.speed*scale;
+  return {x:origin.x+dir.x*travel,y:origin.y+dir.y*travel};
+}
+function flightPosition(p,time) {
   const f=p.flight;
-  if(!f || time<f.visibleAt || time>=f.stopAt)return;
   const i=(time-p.start)*hz;
   const step=f.points[Math.floor(i)];
   const travel=step.visual+step.delta*(i%1);
-  particle(f.key,time-f.visibleAt,f.origin.x+travel*f.dir.x,f.origin.y+travel*f.dir.y,1,Math.atan2(f.dir.x,-f.dir.y));
+  return {x:f.origin.x+travel*f.dir.x,y:f.origin.y+travel*f.dir.y};
+}
+function flight(p,time,density=0) {
+  const f=p.flight;
+  if(!f || time+timeEpsilon<f.visibleAt || time+timeEpsilon>=f.stopAt)return;
+  const {x,y}=flightPosition(p,time);
+  const size=1-density*(f.key==='fire'?.47:.31);
+  particle(f.key,time-f.visibleAt,x,y,size,Math.atan2(f.dir.x,-f.dir.y));
+}
+function drawEvents(states,behind) {
+  for(const {p,ages,density} of states)for(const age of ages)for(const e of p.events) {
+    const storm=e.key==='thunder';
+    const elapsed=age-e.at;
+    if(storm!==behind || elapsed< -timeEpsilon || elapsed>=e.life)continue;
+    let size=e.zoom,opacity=1;
+    if(density && e.key!=='shock') {
+      // Fade only the afterglow. The thunder clip starts charging before its hit.
+      const since=storm?age-p.hits[0].at:elapsed;
+      const span=Math.max(.1,p.interval);
+      size*=1-.36*density;
+      opacity=1-density*castFX.ease(since,.32*span,span);
+    }
+    particle(e.key,elapsed,e.x,e.y,size,0,opacity);
+  }
 }
 const redMask=surface(256,280);
 function monster(u,t,hits) {
@@ -189,13 +229,24 @@ function monster(u,t,hits) {
   actors.drawImage(redMask.canvas,x,y);
   actors.restore();
 }
+// Use the same boundary for the timeline, the HUD and the effect frames.
+function cycleAge(time,interval) {
+  return Math.max(0,time-Math.floor((time+timeEpsilon)/interval)*interval);
+}
 // Keep already launched missiles and particles alive across short custom cooldowns.
 function castAges(p,time,repeat,lifetime=p.end) {
-  const count=repeat ? Math.floor(time/p.interval+1e-9) : 0;
-  const latest=Math.max(0,time-count*p.interval);
+  if(!repeat)return [time];
+  const latest=cycleAge(time,p.interval);
   const ages=[latest];
-  for(let n=1;n<=count && latest+n*p.interval<lifetime;n++) ages.push(latest+n*p.interval);
+  for(let n=1;n*p.interval<=time+timeEpsilon && latest+n*p.interval<lifetime;n++)ages.push(latest+n*p.interval);
   return ages.reverse();
+}
+function castState(p,time,repeat,compact=false) {
+  // Fast projectiles can repeat inside one gesture.
+  const span=p.interval*Math.max(1,Math.ceil(p.skill.cast/p.interval-1e-6));
+  const ages=castAges(p,time,repeat);
+  const density=compact&&repeat&&p.skill.mode!=='basic'?1-castFX.ease(p.interval,.22,.64):0;
+  return {p,ages,density,repeat,elapsed:ages.at(-1),gesture:repeat?cycleAge(time,span):time};
 }
 function heroPose(clip,age) {
   const {sheets}=scene.hero;
@@ -207,20 +258,18 @@ function heroPose(clip,age) {
   const frame=Math.floor((idle?age-span:age)*sheet.fps+1e-7)%sheet.count;
   return {key,sheet,frame};
 }
-function drawHero(pose) {
+function drawHero(pose,ctx=actors,x=scene.hero.x,y=scene.hero.y+scene.hero.dy) {
   const {sheet,frame}=pose;
-  const [w,h]=sheet.frame, hero=scene.hero;
-  actors.drawImage(art.get(sheet.file),frame%sheet.columns*w,Math.floor(frame/sheet.columns)*h,w,h,
-    hero.x-sheet.pivot[0],hero.y+hero.dy-sheet.pivot[1],w,h);
+  const [w,h]=sheet.frame;
+  ctx.drawImage(art.get(sheet.file),frame%sheet.columns*w,Math.floor(frame/sheet.columns)*h,w,h,
+    x-sheet.pivot[0],y-sheet.pivot[1],w,h);
 }
-function drawActors(p,time,repeat,basic) {
-  const casts=castAges(p,time,repeat);
-  const swords=basic ? castAges(basic,time,true) : [];
+function drawActors(states,time,casting) {
   const hits=[];
-  for(const [sequence,ages] of [[p,casts],[basic,swords]]) {
-    for(const age of ages)for(const hit of sequence.hits) {
+  for(const {p,ages} of states) {
+    for(const age of ages)for(const hit of p.hits) {
       const past=age-hit.at;
-      if(past>=0 && past<.2)hits.push({u:hit.u,at:time-past});
+      if(past>=-timeEpsilon && past<.2)hits.push({u:hit.u,at:time-Math.max(0,past)});
     }
   }
   actors.drawImage(map.canvas,0,0);
@@ -231,28 +280,40 @@ function drawActors(p,time,repeat,basic) {
     actors.drawImage(shadow,u.x-w/2,u.y+(u.type==='bird'?8:-14),w,27);
   }
   actors.globalAlpha=1;
-  for(const age of casts)for(const e of p.events) {
-    if(e.key==='thunder' && age>=e.at)particle(e.key,age-e.at,e.x,e.y);
-  }
+  drawEvents(states,true);
   for(const u of units)monster(u,time,hits);
-  for(const age of swords)flight(basic,age);
-  for(const age of casts)flight(p,age);
-  // A new missile can appear during an existing gesture. Finish the gesture before replaying it.
-  function gestureAge(sequence,loops) {
-    const interval=sequence.interval;
-    const length=interval*Math.ceil(sequence.skill.cast/interval-1e-6);
-    return loops ? time%length : time;
+  // Simultaneous core casts share a pose, but each keeps its own wind-up and impacts.
+  let main,sword;
+  for(const state of states) {
+    if(state.p.skill.mode==='basic')sword=state;
+    else if(!main||state.gesture<main.gesture)main=state;
   }
-  const mainAge=gestureAge(p,repeat);
-  let pose=heroPose(p.skill.clip,mainAge);
-  if(basic) {
-    const swordAge=gestureAge(basic,true);
-    if(mainAge-swordAge>=p.skill.cast && swordAge<basic.skill.cast)pose=heroPose(basic.skill.clip,swordAge);
+  if(!main || (sword && main.gesture-sword.gesture>=main.p.skill.cast && sword.gesture<sword.p.skill.cast))main=sword;
+  const pose=heroPose(main.p.skill.clip,main.gesture);
+  const windups=[];
+  if(casting && casting!==rotatingCast)for(const {p,gesture} of states) {
+    const fx=casting[p.skill.mode];
+    if(!fx || gesture>=castFX.duration)continue;
+    // Only the gesture on screen can leave a fingertip trail.
+    if(casting===compactEffects && gesture-main.gesture>timeEpsilon)continue;
+    const frame=fx.frame(p,pose,gesture);
+    if(frame)windups.push({fx,frame});
   }
+  for(const {fx,frame} of windups)fx.behind(frame,windups.length>1);
+  for(const {p,ages,density} of states)if(p.charge) {
+    for(const age of ages)goldenCharge.draw(p,age,density);
+  }
+  // The released spear must stay clear of the frost and converging facets.
+  for(const {p,ages,density} of states)for(const age of ages)flight(p,age,density);
   drawHero(pose);
-  for(const age of casts)for(const e of p.events) {
-    if(e.key!=='thunder' && age>=e.at && age-e.at<e.life)particle(e.key,age-e.at,e.x,e.y,e.zoom);
+  // Limit additive light on the robe when more than one element is casting.
+  const light=Math.max(1,windups.reduce((sum,w)=>sum+w.frame.power,0));
+  for(const {fx,frame} of windups) {
+    frame.rimPower=frame.power/light;
+    fx.inFront(frame);
   }
+  if(casting===rotatingCast)rotatingCast.draw(states,time);
+  drawEvents(states,false);
   return pose;
 }
 

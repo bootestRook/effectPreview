@@ -153,5 +153,30 @@
     "flashPoint": 201,
     "flashDelay": 0.02,
     "flashBound": false
+  },
+  {
+    "id": "charge",
+    "name": "黄金力士",
+    "group": "核心技能",
+    "mode": "charge",
+    "key": 5,
+    "parts": [],
+    "clip": "skill2.2",
+    "icon": "warriorIcon",
+    "textures": [
+      "黄金力士原画/01-双手持矛冲锋.png",
+      "黄金力士原画/02-骑马冲锋.png",
+      "黄金力士原画/03-双马战车.png"
+    ],
+    "cd": 3,
+    "cycle": 45,
+    "cast": 0.433,
+    "spawn": 3,
+    "speed": 5.4,
+    "radius": 0.55,
+    "distance": 10.8,
+    "damage": [
+      100
+    ]
   }
 ]

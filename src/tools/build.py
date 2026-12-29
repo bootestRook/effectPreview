@@ -1,4 +1,6 @@
 """Rebuild the standalone page from the local source tree. Requires only Python 3."""
+import base64
+import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -6,13 +8,40 @@ root = Path(__file__).resolve().parents[1]
 def read(name):
     return (root/name).read_text(encoding='utf-8-sig').strip()
 
+def save_data(scene,images,clips):
+    # The three charge sprites and their parameters live outside the client.
+    charge=json.loads(read('fx/charge/skill.json'))
+    skills=scene['skills']
+    skills.append(charge)
+    assert len({s['id'] for s in skills})==len(skills)
+    for name in charge['textures']:
+        png=(root.parent/name).read_bytes()
+        images[name]='data:image/png;base64,'+base64.b64encode(png).decode('ascii')
+    parts={'scene':scene,'imagesData':images,'clipsData':clips}
+    data='\n'.join('const '+name+'='+json.dumps(value,separators=(',',':'),ensure_ascii=False)+';'
+                   for name,value in parts.items())
+    for name,value in [('parameters.json',json.dumps(skills,ensure_ascii=False,indent=2)),('data.js',data)]:
+        if not (root/name).exists() or read(name)!=value:
+            (root/name).write_text(value,encoding='utf-8')
+
+def refresh_charge():
+    # Reuse the packed scene, client images and Unity clips for offline builds.
+    scene,images,clips=(json.loads(line.split('=',1)[1][:-1]) for line in read('data.js').splitlines())
+    old=next(s for s in scene['skills'] if s['id']=='charge')
+    scene['skills'].remove(old)
+    for name in old['textures']:
+        del images[name]
+    save_data(scene,images,clips)
+
 def build():
+    refresh_charge()
     page = read('index.html')
     for name in ['fonts.css','preview.css']:
         ref=f'<link rel="stylesheet" href="{name}">'
         assert page.count(ref)==1, name
         page=page.replace(ref,'<style>\n'+read(name)+'\n</style>')
-    for name in ['data.js','battle.js','anchors.js','preview.js']:
+    for name in ['data.js','battle.js','anchors.js','cast-fx.js','charge-chariot.js','charge-rig.js','charge-trails.js','charge.js',
+                 'fire-cast.js','ice-cast.js','thunder-cast.js','compact-cast.js','rotation-cast.js','preview.js']:
         ref=f'<script src="{name}"></script>'
         assert page.count(ref)==1, name
         page=page.replace(ref,'<script>\n'+read(name)+'\n</script>')
