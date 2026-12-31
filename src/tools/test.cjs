@@ -319,6 +319,7 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
    }
  }
  await require('./test-charge.cjs')(page);
+ await require('./test-sword.cjs')(page);
  await require('./test-loadout.cjs')(page);
  await require('./test-rotation.cjs')(page);
  await page.goto(pathToFileURL(path.join(base,'index.html')).href);

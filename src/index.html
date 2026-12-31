@@ -65,10 +65,13 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
       <button id="anchorTab" aria-pressed="false" aria-controls="attachments"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>角色挂点</button>
     </div>
     <section id="settings" aria-label="技能设置">
-      <div id="chargeForm" class="segments" role="group" aria-label="黄金力士形态" hidden>
-        <button aria-pressed="true">低 · 步战</button>
-        <button aria-pressed="false">中 · 骑马</button>
-        <button aria-pressed="false">高 · 战车</button>
+      <div class="chargeRow">
+        <div id="chargeForm" class="segments" role="group" aria-label="黄金力士形态" hidden>
+          <button aria-pressed="true">低 · 步战</button>
+          <button aria-pressed="false">中 · 骑马</button>
+          <button aria-pressed="false">高 · 战车</button>
+        </div>
+        <label id="chargeLayers" hidden><input type="checkbox" id="chargeLight" checked>飘带与金光</label>
       </div>
       <div class="split"><label for="cooldown">冷却时间</label><button id="resetCd">恢复默认</button></div>
       <div class="stepper">
@@ -88,7 +91,17 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
         </div>
         <label><input type="checkbox" id="basic">飞剑普攻</label>
       </div>
-      <label id="chargeLayers" hidden><input type="checkbox" id="chargeLight" checked>飘带与金光</label>
+      <div id="swordOptions" class="split" hidden>
+        <span>飞剑</span>
+        <div id="swordStyle" class="segments" role="group" aria-label="飞剑子弹">
+          <button data-sword="original" aria-pressed="true">原版</button>
+          <button data-sword="base" aria-pressed="false">基础</button>
+          <button data-sword="fire" aria-pressed="false">火</button>
+          <button data-sword="ice" aria-pressed="false">冰</button>
+          <button data-sword="electric" aria-pressed="false">电</button>
+        </div>
+        <label><input type="checkbox" id="bladeFx" checked disabled>剑身特效</label>
+      </div>
       <dl id="parameters"></dl>
     </section>
     <section id="attachments" aria-label="角色挂点" hidden>
@@ -111,6 +124,7 @@ FORM  Operate / 离线 Canvas 2D / 750 × 1334。 -->
 </main>
 <script src="data.js"></script>
 <script src="battle.js"></script>
+<script src="sword.js"></script>
 <script src="anchors.js"></script>
 <script src="cast-fx.js"></script>
 <script src="charge-chariot.js"></script>

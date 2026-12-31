@@ -85,6 +85,7 @@ function plan(skill,override,form=0) {
     const dx=target.cx-origin.x,dy=target.cy-origin.y,len=Math.hypot(dx,dy);
     const dir={x:dx/len,y:dy/len};
     const queue=units.map(u=>({u,d:contact(u,origin,dir,skill.radius*scale)})).sort((a,b)=>a.d-b.d);
+    const firstContact=queue[0].d;
     const points=[];
     let distance=0, visual=0, visibleAt, stopAt;
     for(let tick=skill.spawn;distance<skill.distance*scale;tick++) {
@@ -116,6 +117,7 @@ function plan(skill,override,form=0) {
     if(skill.mode==='basic')phases.push({at:stopAt,name:'飞剑命中'});
     if(skill.mode==='burst') phases.push({at:stopAt,name:'爆炸'});
     result.flight={origin,dir,points,visibleAt,stopAt,key:skill.flight};
+    if(skill.mode==='basic')result.flight.range=firstContact;
   }
   result.end=Math.max(skill.cast,result.charge?.stopAt??0,...hits.map(h=>h.at+.2),
     ...events.map(e=>e.at+Math.min(e.life,effects.get(e.key).length/30)));
@@ -185,8 +187,12 @@ function flightPosition(p,time) {
   const travel=step.visual+step.delta*(i%1);
   return {x:f.origin.x+travel*f.dir.x,y:f.origin.y+travel*f.dir.y};
 }
-function flight(p,time,density=0) {
+function flight(p,time,density=0,castAt=0) {
   const f=p.flight;
+  if(p.skill.mode==='basic') {
+    const style=swordStyleAt(castAt+p.start);
+    if(style!=='original')return drawSword(p,time,castAt,style);
+  }
   if(!f || time+timeEpsilon<f.visibleAt || time+timeEpsilon>=f.stopAt)return;
   const {x,y}=flightPosition(p,time);
   const size=1-density*(f.key==='fire'?.47:.31);
@@ -306,7 +312,7 @@ function drawActors(states,time,casting) {
     for(const age of ages)goldenCharge.draw(p,age,density);
   }
   // The released spear must stay clear of the frost and converging facets.
-  for(const {p,ages,density} of states)for(const age of ages)flight(p,age,density);
+  for(const {p,ages,density} of states)for(const age of ages)flight(p,age,density,time-age);
   drawHero(pose);
   // Limit additive light on the robe when more than one element is casting.
   const light=Math.max(1,windups.reduce((sum,w)=>sum+w.frame.power,0));

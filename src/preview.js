@@ -15,12 +15,35 @@ const compact=matchMedia('(max-width:905px)');
 const saved=new Map();
 const storageKey='t8.preview.cooldown.';
 let current,basic,plans=[],multi=false,index=0,chargeForm=0,t=0,speed=1,last=0,raf=0,paused=false,swingSeed;
+let swordStyle='original',swordChanges=[];
 const buttons=[], choices=[], slots=[];
 const labelTime=n=>Number(n.toFixed(4)).toString();
 const cdOf=s=>saved.get(s.id)??s.cd;
 function rewind() {
   t=0;last=0;
+  swordChanges=[];
   swingSeed=Math.random();
+}
+function swordStyleAt(launch) {
+  return swordChanges.find(change=>launch<=change.until+timeEpsilon)?.style??swordStyle;
+}
+function setupSword() {
+  const buttons=$('swordStyle').querySelectorAll('button');
+  $('bladeFx').onchange=render;
+  $('bladeFx').disabled=true;
+  for(const button of buttons)button.onclick=()=>{
+    // Keep launched swords intact during playback. Paused comparisons change the entire frame.
+    if(paused)swordChanges=[];
+    else if(swordStyle!==button.dataset.sword) {
+      const sword=basic??current;
+      swordChanges=swordChanges.filter(change=>change.until+sword.end>t && change.until<t);
+      swordChanges.push({until:t,style:swordStyle});
+    }
+    swordStyle=button.dataset.sword;
+    for(const b of buttons)b.setAttribute('aria-pressed',b===button);
+    $('bladeFx').disabled=swordStyle==='original'||swordStyle==='base';
+    render();
+  };
 }
 function period() {
   if(loop.checked)return current.interval;
@@ -266,10 +289,10 @@ function describe() {
   if(current.charge) {
     values.push(['冲锋速度',s.speed+' 单位 / 秒'],['伤害半径',s.radius+' 单位']);
   } else if(s.projectile) {
-    values.push(['初始弹速',s.speed+' 单位 / 秒'],['碰撞半径',s.radius+' 单位']);
+    values.push([s===basicSkill?'逻辑弹速':'初始弹速',s.speed+' 单位 / 秒'],['碰撞半径',s.radius+' 单位']);
     if(s.mode==='burst')values.push(['爆炸半径',s.splashRadius+' 单位'],['直击 / 爆炸',s.damage.join('% / ')+'%']);
     if(s.mode==='pierce')values.push(['穿透次数',s.through+' 次'],['单次伤害',s.damage[0]+'%']);
-    if(s.mode==='basic')values.push(['飞剑缩放',s.projectileScale+' 倍'],['基础倍率 × 武器系数',s.damage[0]+'% × '+s.weaponRatio+'%']);
+    if(s.mode==='basic')values.push(['原版飞剑缩放',s.projectileScale+' 倍'],['基础倍率 × 武器系数',s.damage[0]+'% × '+s.weaponRatio+'%']);
   } else {
     values.push(['落雷延迟',s.strikeDelay+' 秒'],['麻痹时长',s.shockLife+' 秒'],
       ['溅射半径',s.splashRadius+' 单位'],['直击 / 溅射',s.damage.join('% / ')+'%']);
@@ -278,6 +301,7 @@ function describe() {
   $('chosenIcon').replaceChildren(skillImage(s));
   $('entry').textContent=current.charge?'城墙起步 · 固定 +Z':(s===basicSkill?'普通攻击':'初始词条')+' · '+s.entry;
   $('coreOptions').hidden=!multi&&s===basicSkill;
+  $('swordOptions').hidden=s!==basicSkill&&!basic;
   $('parameters').replaceChildren(...values.map(([key,value])=>{
     const div=document.createElement('div');
     const label=document.createElement('dt'),val=document.createElement('dd');
@@ -312,7 +336,9 @@ function render() {
       row.style.setProperty('--progress',1-left/p.interval);
     }
   }
-  const phase=current.phases.findLast(p=>p.at<=local+1e-7).name;
+  const released=current.skill===basicSkill && local>=current.start && local<current.flight.visibleAt
+    && swordStyleAt(t-local+current.start)!=='original';
+  const phase=released?'飞剑飞行':current.phases.findLast(p=>p.at<=local+1e-7).name;
   $('phase').textContent=phase;
   $('elapsed').textContent=local.toFixed(2);
   $('fill').style.width=(100*local/period())+'%';
@@ -425,7 +451,7 @@ function jump(to) {
   setPaused(true);
 }
 function bind() {
-  setupLibrary();setupCd();setupAttachments();
+  setupLibrary();setupCd();setupAttachments();setupSword();
   $('chargeLight').onchange=render;
   const forms=[...$('chargeForm').querySelectorAll('button')];
   forms.forEach((button,i)=>button.onclick=()=>{
@@ -451,6 +477,7 @@ function bind() {
     };
   }
   loop.onchange=()=>{
+    swordChanges=[];
     t=multi?0:cycleAge(t,current.interval);describe();
     if(loop.checked)setPaused(false);else render();
   };

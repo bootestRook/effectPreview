@@ -9,7 +9,7 @@ def read(name):
     return (root/name).read_text(encoding='utf-8-sig').strip()
 
 def save_data(scene,images,clips):
-    # The three charge sprites and their parameters live outside the client.
+    # The charge sprites and sword variants live outside the client.
     charge=json.loads(read('fx/charge/skill.json'))
     skills=scene['skills']
     skills.append(charge)
@@ -19,6 +19,9 @@ def save_data(scene,images,clips):
     for name in charge['textures']:
         png=(root.parent/name).read_bytes()
         images[name]='data:image/png;base64,'+base64.b64encode(png).decode('ascii')
+    for path in sorted((root/'fx/sword').glob('*.png')):
+        name=path.relative_to(root).as_posix()
+        images[name]='data:image/png;base64,'+base64.b64encode(path.read_bytes()).decode('ascii')
     parts={'scene':scene,'imagesData':images,'clipsData':clips}
     data='\n'.join('const '+name+'='+json.dumps(value,separators=(',',':'),ensure_ascii=False)+';'
                    for name,value in parts.items())
@@ -31,8 +34,7 @@ def load_data():
     scene,images,clips=(json.loads(line.split('=',1)[1][:-1]) for line in read('data.js').splitlines())
     old=next(s for s in scene['skills'] if s['id']=='charge')
     scene['skills'].remove(old)
-    for name in old['textures']:
-        del images[name]
+    images={k:v for k,v in images.items() if k not in old['textures'] and not k.startswith('fx/sword/')}
     return scene,images,clips
 
 def build():
@@ -42,7 +44,7 @@ def build():
         ref=f'<link rel="stylesheet" href="{name}">'
         assert page.count(ref)==1, name
         page=page.replace(ref,'<style>\n'+read(name)+'\n</style>')
-    for name in ['data.js','battle.js','anchors.js','cast-fx.js','charge-chariot.js','charge-rig.js','charge-trails.js','charge.js',
+    for name in ['data.js','battle.js','sword.js','anchors.js','cast-fx.js','charge-chariot.js','charge-rig.js','charge-trails.js','charge.js',
                  'fire-cast.js','ice-cast.js','thunder-cast.js','compact-cast.js','rotation-cast.js','preview.js']:
         ref=f'<script src="{name}"></script>'
         assert page.count(ref)==1, name
