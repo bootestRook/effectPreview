@@ -10,16 +10,18 @@ const loadout=new Set(coreSkills.slice(0,3));
 const fullEffects={burst:fireCast,pierce:iceCast,lightning:thunderCast,charge:goldenCharge.cast};
 const castStyles={rotationCast:rotatingCast,compactCast:compactEffects,fullCast:fullEffects};
 let castEffects=compactEffects;
-// Keep the lightning selection for the other styles, out of the compact battle.
-const available=s=>castEffects!==compactEffects||s.mode!=='lightning';
-const equipped=()=>coreSkills.filter(s=>available(s)&&loadout.has(s));
+const equipped=()=>coreSkills.filter(s=>loadout.has(s));
 const compact=matchMedia('(max-width:905px)');
 const saved=new Map();
 const storageKey='t8.preview.cooldown.';
-let current,basic,plans=[],multi=false,index=0,chargeForm=0,t=0,speed=1,last=0,raf=0,paused=false;
+let current,basic,plans=[],multi=false,index=0,chargeForm=0,t=0,speed=1,last=0,raf=0,paused=false,swingSeed;
 const buttons=[], choices=[], slots=[];
 const labelTime=n=>Number(n.toFixed(4)).toString();
 const cdOf=s=>saved.get(s.id)??s.cd;
+function rewind() {
+  t=0;last=0;
+  swingSeed=Math.random();
+}
 function period() {
   if(loop.checked)return current.interval;
   if(!multi)return Math.max(current.interval,current.end,sampleDuration());
@@ -54,7 +56,7 @@ function setCd(value) {
     else localStorage.removeItem(storageKey+s.id);
   } catch { /* Keep the override for this session. */ }
   preparePlans();
-  t=0;last=0;
+  rewind();
   showCooldown();
   describe();
   render();
@@ -108,7 +110,7 @@ function filterList() {
   for(const group of catalog.querySelectorAll('section')) {
     let n=0;
     for(const row of group.querySelectorAll('.skillRow')) {
-      row.hidden=!available(scene.skills[row.dataset.index])||!row.dataset.terms.includes(q);
+      row.hidden=!row.dataset.terms.includes(q);
       if(!row.hidden)n++;
     }
     group.hidden=!n;
@@ -131,7 +133,6 @@ function setupLibrary() {
     }
     const row=document.createElement('div'),btn=document.createElement('button');
     row.className='skillRow';
-    row.dataset.index=i;
     row.dataset.terms=[s.name,s.group,s.entry,s.id,...s.parts].join(' ').toLowerCase();
     btn.className='skill';
     const label=document.createElement('div'),nameEl=document.createElement('b'),note=document.createElement('small');
@@ -187,7 +188,7 @@ const coreIcons=scene.hud.filter(l=>/^skill\d+$/.test(l.name));
 const levelBar=scene.hud.find(l=>l.name==='skillBar1');
 const levelText=scene.hud.find(l=>l.name==='skillLevel1');
 function syncSlots() {
-  const visible=multi?equipped():coreSkills.filter(available).slice(0,capacity);
+  const visible=multi?equipped():coreSkills.slice(0,capacity);
   if(current.skill!==basicSkill&&!visible.includes(current.skill))visible[capacity-1]=current.skill;
   slots.length=0;
   $('slots').replaceChildren();
@@ -328,7 +329,7 @@ function tick(now) {
 function setPaused(value) {
   cancelAnimationFrame(raf);
   paused=value;last=0;
-  if(!paused&&!loop.checked&&t>=period())t=0;
+  if(!paused&&!loop.checked&&t>=period())rewind();
   const action=paused?'继续':'暂停';
   $('pause').querySelector('span').textContent=action;
   $('playIcon').setAttribute('d',paused?'M6 4 L19 12 L6 20 Z':'M8 5V19 M16 5V19');
@@ -357,8 +358,7 @@ function syncSelection() {
     const s=scene.skills[i],weapon=s===basicSkill;
     const {row,check,remaining}=choices[i];
     const on=weapon?$('basic').checked:cores.includes(s);
-    const full=multi&&!weapon&&!on&&cores.length===capacity;
-    b.disabled=!available(s)||full;
+    b.disabled=multi&&!weapon&&!on&&cores.length===capacity;
     b.setAttribute('aria-pressed',index===i);
     check.checked=on;
     check.disabled=b.disabled||(!weapon&&on&&cores.length===1);
@@ -370,7 +370,7 @@ function syncSelection() {
 function select(i,still=false) {
   index=i;
   preparePlans();
-  t=0;
+  rewind();
   syncSelection();
   setPaused(still);
 }
@@ -389,12 +389,10 @@ function equip(s,on,focus=current.skill) {
   if(s===basicSkill) {
     $('basic').checked=on;
   } else if(on) {
-    if(equipped().length>=capacity)return;
-    // A fourth visible choice takes the place of a hidden lightning slot.
-    if(loadout.size===capacity)loadout.delete(coreSkills.find(skill=>!available(skill)));
+    if(loadout.size>=capacity)return;
     loadout.add(s);
   } else {
-    if(equipped().length===1)return;
+    if(loadout.size===1)return;
     loadout.delete(s);
   }
   if(!on&&focus===s)focus=equipped()[0];
@@ -418,7 +416,7 @@ function choose(i) {
   syncSelection();render();
 }
 function replay() {
-  t=0;
+  rewind();
   setPaused(false);
 }
 function jump(to) {
@@ -447,17 +445,8 @@ function bind() {
   };
   for(const button of styles) {
     button.onclick=()=>{
-      const wasCompact=castEffects===compactEffects;
       castEffects=castStyles[button.id];
       for(const btn of styles)btn.setAttribute('aria-pressed',btn===button);
-      if(wasCompact!==(castEffects===compactEffects)) {
-        if(!equipped().length)loadout.add(coreSkills.find(available));
-        if(!available(current.skill))index=scene.skills.indexOf(equipped()[0]);
-        filterList();
-        preparePlans();
-        syncSelection();
-        if(!loop.checked)t=Math.min(t,period());
-      }
       if(paused||multi)render();else replay();
     };
   }

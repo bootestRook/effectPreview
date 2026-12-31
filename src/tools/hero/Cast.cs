@@ -29,27 +29,18 @@ class Hero : TextureLoader
         Marshal.Copy(lockTex.Scan0, tex, 0, tex.Length);
         texture.UnlockBits(lockTex);
         var clips = new Dictionary<string, double[][][]>();
-        var targetRight = new Dictionary<string, double[][]>();
-        bool right = args.Contains("--right");
-        Console.WriteLine($"IK {data.IkConstraints.Count}, transform {data.TransformConstraints.Count}, path {data.PathConstraints.Count}");
-        foreach (var ik in data.IkConstraints.Where(ik => ik.Target.Name == "DM_ACTOR_WEAPON_TARGET"))
-            Console.WriteLine($"IK {ik.Name} target={ik.Target.Name} bones={string.Join(",", ik.Bones.Select(b => b.Name))} mix={ik.Mix}");
-        foreach (var constraint in data.TransformConstraints.Where(tc => tc.Target.Name == "DM_ACTOR_WEAPON_TARGET_BASE"))
-            Console.WriteLine($"Transform {constraint.Name} bones={string.Join(",", constraint.Bones.Select(b => b.Name))} mixRotate={constraint.MixRotate}");
-        var animations = right ? new[] { "idle1", "skill1.3", "skill2.2" } : new[] { "idle1", "skill1", "skill1.3", "skill2.2" };
-        foreach (var name in animations)
+        var sheets = new Dictionary<string, object>();
+        foreach (var anim in data.Animations)
         {
-            var file = name == "idle1" || name == "skill1" ? name + "-native.png" : name + ".png";
-            var cols = name == "idle1" ? 8 : name == "skill1" ? 7 : 13;
-            var target = right || args.Skip(2).Contains(name) ? Path.Combine(args[1], file) : null;
-            clips[name] = Sample(data, name, cols, target, right, out var targets);
-            targetRight[name] = targets;
+            var target = Path.Combine(args[1], anim.Name + ".png");
+            clips[anim.Name] = Sample(data, anim, target, out var sheet);
+            sheets[anim.Name] = sheet;
         }
         var document = new {
             model = Path.GetFileName(path), fps = Fps, scale = Scale,
             bones = data.Bones.Select(b => b.Name),
             slots = data.Slots.Select(s => new { name = s.Name, bone = s.BoneData.Index, attachment = s.AttachmentName }),
-            clips, targetRight
+            clips, sheets
         };
         var options = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
         File.WriteAllBytes(Path.Combine(args[1], "points.json"), JsonSerializer.SerializeToUtf8Bytes(document, options));
@@ -64,37 +55,26 @@ class Hero : TextureLoader
         Math.Round(-b.WorldY * Scale, 4),
         Math.Round(Math.Atan2(-b.C, b.A), 6)
     };
-    static double[][][] Sample(SkeletonData data, string name, int columns, string target, bool useRight, out double[][] targetRight)
+    static double[][][] Sample(SkeletonData data, Spine.Animation anim, string target, out object layout)
     {
-        var anim = data.FindAnimation(name);
         int count = (int)Math.Round(anim.Duration * Fps);
+        int columns = anim.Name == "idle" ? 8 : count;
         var poses = new double[count][][];
-        var original = new Skeleton(data);
-        var facingRight = new Skeleton(data);
-        var sk = useRight ? facingRight : original;
-        var other = useRight ? original : facingRight;
-        var aim = facingRight.FindBone("DM_ACTOR_WEAPON_TARGET");
-        targetRight = new double[count][];
-        var rightHand = facingRight.FindBone("DM_ACTOR_R_WEAPON");
-        double weaponShift = 0, vertexShift = 0;
+        var sk = new Skeleton(data);
+        var aim = sk.FindBone("DM_ACTOR_WEAPON_TARGET");
         int left = 0, bottom = 0, right = 0, top = 0;
         var frames = new List<List<Mesh>>();
         for (int i = 0; i < count; i++)
         {
             float t = i / (float)Fps;
-            anim.Apply(original, t - 1f / Fps, t, false, null, 1, MixBlend.Replace, MixDirection.In);
-            original.UpdateWorldTransform(Skeleton.Physics.Update);
-            // ActorIkCmpt sets the weapon target in local Spine units after animation.
-            anim.Apply(facingRight, t - 1f / Fps, t, false, null, 1, MixBlend.Replace, MixDirection.In);
-            aim.X = 400;
+            anim.Apply(sk, t - 1f / Fps, t, false, null, 1, MixBlend.Replace, MixDirection.In);
+            // ActorIkCmpt's right-facing (4.3, 0.86) in local Spine units.
+            aim.X = 430;
             aim.Y = 86;
             aim.Rotation = 0;
             aim.ScaleX = aim.ScaleY = 1;
-            facingRight.UpdateWorldTransform(Skeleton.Physics.Update);
+            sk.UpdateWorldTransform(Skeleton.Physics.Update);
             poses[i] = sk.Bones.Select(Pose).ToArray();
-            targetRight[i] = Pose(aim);
-            var hand = original.Bones.Items[rightHand.Data.Index];
-            weaponShift = Math.Max(weaponShift, Scale * double.Hypot(rightHand.WorldX - hand.WorldX, rightHand.WorldY - hand.WorldY));
             float[] buf = null;
             sk.GetBounds(out float x, out float y, out float w, out float h, ref buf);
             left = Math.Min(left, 4 * (int)Math.Floor(x / 4) - 4);
@@ -109,10 +89,6 @@ class Hero : TextureLoader
                 if (slot.Data.BlendMode != BlendMode.Normal) throw new Exception("blend type");
                 float[] xyz = new float[ma.WorldVerticesLength];
                 ma.ComputeWorldVertices(slot, xyz);
-                var comparison = new float[xyz.Length];
-                ma.ComputeWorldVertices(other.Slots.Items[slot.Data.Index], comparison);
-                for (int j = 0; j < xyz.Length; j += 2)
-                    vertexShift = Math.Max(vertexShift, Scale * double.Hypot(comparison[j] - xyz[j], comparison[j+1] - xyz[j+1]));
                 frame.Add(new Mesh
                 {
                     xy = xyz,
@@ -123,17 +99,16 @@ class Hero : TextureLoader
             }
             frames.Add(frame);
         }
-        Console.WriteLine($"{name} right-target maximum displacement in pixels: weapon={weaponShift:F4}, vertex={vertexShift:F4}");
         left = (int)Math.Floor(left / 8.0) * 8;
         top = (int)Math.Ceiling(top / 8.0) * 8;
         right = (int)Math.Ceiling(right / 8.0) * 8;
         bottom = (int)Math.Floor(bottom / 8.0) * 8;
         int W = (right - left) * 3 / 2, H = (top - bottom) * 3 / 2;
-        if (count % columns != 0) throw new InvalidDataException($"{name} has {count} frames");
-        Console.WriteLine("{0} frame={1}x{2} anchor={3},{4} layout={5}x{6}", name, W / 4, H / 4, -left * 3 / 8, top * 3 / 8, columns, count / columns);
-        if (target == null) return poses;
+        if (count % columns != 0) throw new InvalidDataException($"{anim.Name} has {count} frames");
         const int shrink = 4;
         var sw = W / shrink; var sh = H / shrink;
+        layout = new { frame = new[] { sw, sh }, columns, count, pivot = new[] { -left * 3 / 8, top * 3 / 8 }, fps = Fps };
+        Console.WriteLine($"{anim.Name} {JsonSerializer.Serialize(layout)}");
         var sheet = new byte[sw * sh * 4 * count];
         for (int i = 0; i < count; i++)
         {

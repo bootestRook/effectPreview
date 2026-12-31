@@ -49,6 +49,7 @@ const thunderCast=(()=>{
       spark(fork,width*.38,alpha*.7);
     }
     spark(points,width,alpha);
+    return points;
   }
 
   // Isolate the scrolls from the foot of the strike. Keep the opaque gilded

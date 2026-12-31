@@ -56,22 +56,7 @@ const scene = {
     "name": "主角",
     "model": "p_001_chushi_nan",
     "x": 375,
-    "y": 1209,
-    "dy": 10,
-    "idle": {
-      "file": "assets/hero/idle1-native.png",
-      "frame": [
-        96,
-        144
-      ],
-      "columns": 8,
-      "count": 40,
-      "pivot": [
-        36,
-        129
-      ],
-      "fps": 30
-    }
+    "y": 1209
   },
   "shadow": "assets/common/zd_img_shadow.png",
   "models": {
@@ -499,7 +484,7 @@ const scene = {
         92.0,
         92.0
       ],
-      "file": "assets/hud/st_tq_skill_icon.png"
+      "file": "scene/activeIcon.png"
     },
     {
       "name": "cost",

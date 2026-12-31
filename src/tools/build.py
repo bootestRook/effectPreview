@@ -14,6 +14,8 @@ def save_data(scene,images,clips):
     skills=scene['skills']
     skills.append(charge)
     assert len({s['id'] for s in skills})==len(skills)
+    for skill in skills:
+        assert skill['clips'] and all(key in scene['hero']['sheets'] for key in skill['clips'])
     for name in charge['textures']:
         png=(root.parent/name).read_bytes()
         images[name]='data:image/png;base64,'+base64.b64encode(png).decode('ascii')
@@ -24,17 +26,17 @@ def save_data(scene,images,clips):
         if not (root/name).exists() or read(name)!=value:
             (root/name).write_text(value,encoding='utf-8')
 
-def refresh_charge():
+def load_data():
     # Reuse the packed scene, client images and Unity clips for offline builds.
     scene,images,clips=(json.loads(line.split('=',1)[1][:-1]) for line in read('data.js').splitlines())
     old=next(s for s in scene['skills'] if s['id']=='charge')
     scene['skills'].remove(old)
     for name in old['textures']:
         del images[name]
-    save_data(scene,images,clips)
+    return scene,images,clips
 
 def build():
-    refresh_charge()
+    save_data(*load_data())
     page = read('index.html')
     for name in ['fonts.css','preview.css']:
         ref=f'<link rel="stylesheet" href="{name}">'

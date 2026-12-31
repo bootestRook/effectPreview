@@ -44,7 +44,7 @@ const goldenCharge=(()=>{
   const hand={bone:rig.bones.indexOf('zhujue_25')};
   const cast={
     frame(p,pose,age) {
-      if(pose.frame<2||pose.frame===4)return;
+      if(pose.frame<2||(pose.key==='skill1'&&pose.frame===4))return;
       const {x,y,angle}=worldPoint(hand,pose);
       return {cx:x+9*Math.cos(angle),cy:y+9*Math.sin(angle),power:1-ease(age,.17,.25),age};
     },

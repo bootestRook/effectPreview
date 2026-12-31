@@ -8,7 +8,7 @@ const source=fs.readFileSync(html,'utf8');
 assert(!/requestPointerLock|setPointerCapture|ClipCursor|setCapture\(|cursor:\s*none|title\s*=/i.test(source));
 assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
 (async()=>{
- const browser=await chromium.launch({headless:true,channel:'chrome',
+ const browser=await chromium.launch({headless:true,channel:'msedge',
  args:['--disable-features=PointerLock','--disable-background-networking','--disable-sync','--disable-extensions','--no-first-run']});
  try {
  const page=await browser.newPage({deviceScaleFactor:0.75,viewport:{width:1280,height:862},reducedMotion:'no-preference'});
@@ -43,6 +43,38 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
  assert.deepEqual(report.hits[1].map(h=>h[3]),[6,9,10,12]);
  assert.deepEqual(report.hits[2].map(h=>h[3]),[8,10]);
  assert(report.fonts && report.hover===0);
+ const motions=await page.evaluate(()=>{
+   const [fire,ice,thunder,blade,charge]=scene.skills.map(s=>plan(s));
+   const pose=(list,time)=>drawActors(list.map(p=>castState(p,time,true)),time,false);
+   const fixed=[fire,ice,thunder,charge].map(p=>pose([p],.1).key);
+   const priority=[pose([blade,fire,thunder],.1).key,pose([blade,fire,thunder],4.1).key];
+   const previous=swingSeed;
+   swingSeed=.25;
+   try {
+     const swings=new Set();
+     for(let i=0;i<24;i++) {
+       const at=i*blade.interval;
+       const key=pose([blade],at).key;
+       swings.add(key);
+       for(const f of [12,3,8,0]) {
+         const p=pose([blade],at+f/30);
+         if(p.key!==key||p.frame!==f)throw Error('swing changed while seeking');
+       }
+       const rest=pose([blade],at+13/30);
+       if(rest.key!=='idle'||rest.frame!==0)throw Error('missed idle boundary');
+     }
+     const rapid=plan(basicSkill,.1);
+     const same=[0,.1,.2,.3,.4].map(at=>pose([rapid],at).key);
+     return {fixed,priority,swings:[...swings].sort(),same:new Set(same).size,
+       together:pose([blade,fire],blade.interval+.1).key,solo:pose([blade],blade.interval+.1).key};
+   } finally {swingSeed=previous;render();}
+ });
+ assert.deepEqual(motions.fixed,['skill1','skill1','skill2','skill2']);
+ assert.deepEqual(motions.priority,['skill1','skill2']);
+ assert.deepEqual(motions.swings,['Attack1','Attack2','Attack3']);
+ assert.equal(motions.same,1);
+ assert.equal(motions.together,motions.solo);
+ console.log('PASS hero skills, random swings, seek, idle boundary and core priority');
  await require('./test-compact.cjs')(page);
  const full=await page.evaluate(()=>{
    $('fullCast').click();
@@ -203,7 +235,7 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
  const points=await page.evaluate(()=>{
     select(3,true);
     const arm=hero.anchors[0];
-    const pos=(k,t)=>worldPoint(hero.anchors[k],heroPose('skill1.3',t));
+    const pos=(k,t)=>worldPoint(hero.anchors[k],heroPose('Attack1',t));
     const positions=[0,.13,.26,.395].map(time=>pos(0,time));
     let samples=0;
     for(const [key,sheet] of Object.entries(hero.sheets)) {
@@ -219,9 +251,9 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
       groups:[...$('point').children].map(g=>g.children.length),total:$('point').options.length};
  });
  console.log(JSON.stringify(points));
- assert.deepEqual(points.groups,[5,6,5,80,33]);
- assert.equal(points.samples,66*129);
- console.log('PASS validated',points.samples,'positions across all 66 animation frames');
+ assert.deepEqual(points.groups,[5,6,5,114,43]);
+ assert.equal(points.samples,118*173);
+ console.log('PASS validated',points.samples,'positions across all 118 animation frames');
  assert.equal(points.root.y,1220.25);
  assert.equal(points.logic.y,1209);
  assert.deepEqual([points.core.x,points.core.y],[447,1176.25]);
@@ -292,7 +324,6 @@ assert(!/<(?:script|link|img)\b[^>]*(?:src|href)="(?!data:)/i.test(source));
  await page.goto(pathToFileURL(path.join(base,'index.html')).href);
  await page.waitForSelector('#field[data-ready=true]',{timeout:12000});
  assert.equal(await page.evaluate(()=>document.fonts.size),2);
- await press('#rotationCast');
  await press('[aria-label="施放天雷引"]');
  assert(await page.evaluate(()=>!paused&&current.skill.id===3000));
  assert.deepEqual(errors,[]);

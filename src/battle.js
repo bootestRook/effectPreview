@@ -244,19 +244,21 @@ function castAges(p,time,repeat,lifetime=p.end) {
 function castState(p,time,repeat,compact=false) {
   // Fast projectiles can repeat inside one gesture.
   const span=p.interval*Math.max(1,Math.ceil(p.skill.cast/p.interval-1e-6));
+  const index=repeat?Math.floor((time+timeEpsilon)/span):0;
+  const gesture=Math.max(0,time-index*span);
+  // A fresh seed per playback gives each swing a repeatable choice when seeking.
+  const {clips}=p.skill;
+  const clip=clips.length===1?clips[0]:clips[Math.floor(castFX.noise(swingSeed+index)*clips.length)];
   const ages=castAges(p,time,repeat);
   const density=compact&&repeat&&p.skill.mode!=='basic'?1-castFX.ease(p.interval,.22,.64):0;
-  return {p,ages,density,repeat,elapsed:ages.at(-1),gesture:repeat?cycleAge(time,span):time};
+  return {p,ages,density,repeat,elapsed:ages.at(-1),gesture,clip};
 }
 function heroPose(clip,age) {
   const {sheets}=scene.hero;
   const action=sheets[clip];
-  const span=action.count/action.fps;
-  const idle=age>=span;
-  const key=idle?'idle1':clip;
-  const sheet=sheets[key];
-  const frame=Math.floor((idle?age-span:age)*sheet.fps+1e-7)%sheet.count;
-  return {key,sheet,frame};
+  const frame=Math.floor(age*action.fps+1e-7);
+  if(frame<action.count)return {key:clip,sheet:action,frame};
+  return {key:'idle',sheet:sheets.idle,frame:(frame-action.count)%sheets.idle.count};
 }
 function drawHero(pose,ctx=actors,x=scene.hero.x,y=scene.hero.y+scene.hero.dy) {
   const {sheet,frame}=pose;
@@ -286,14 +288,14 @@ function drawActors(states,time,casting) {
   let main,sword;
   for(const state of states) {
     if(state.p.skill.mode==='basic')sword=state;
-    else if(!main||state.gesture<main.gesture)main=state;
+    else if(!main||state.gesture<main.gesture-timeEpsilon)main=state;
   }
-  if(!main || (sword && main.gesture-sword.gesture>=main.p.skill.cast && sword.gesture<sword.p.skill.cast))main=sword;
-  const pose=heroPose(main.p.skill.clip,main.gesture);
+  if(!main || (sword && main.gesture-sword.gesture+timeEpsilon>=main.p.skill.cast))main=sword;
+  const pose=heroPose(main.clip,main.gesture);
   const windups=[];
   if(casting && casting!==rotatingCast)for(const {p,gesture} of states) {
     const fx=casting[p.skill.mode];
-    if(!fx || gesture>=castFX.duration)continue;
+    if(!fx || gesture>=(fx.duration??castFX.duration))continue;
     // Only the gesture on screen can leave a fingertip trail.
     if(casting===compactEffects && gesture-main.gesture>timeEpsilon)continue;
     const frame=fx.frame(p,pose,gesture);
@@ -310,7 +312,7 @@ function drawActors(states,time,casting) {
   const light=Math.max(1,windups.reduce((sum,w)=>sum+w.frame.power,0));
   for(const {fx,frame} of windups) {
     frame.rimPower=frame.power/light;
-    fx.inFront(frame);
+    fx.inFront?.(frame);
   }
   if(casting===rotatingCast)rotatingCast.draw(states,time);
   drawEvents(states,false);

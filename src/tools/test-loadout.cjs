@@ -27,7 +27,6 @@ module.exports=async function testLoadout(page) {
   ]);
   const comparison=await page.evaluate(()=>{
     const before=t;
-    // Switching styles can rebuild the plan list when thunder is hidden.
     for(const s of coreSkills)saved.set(s.id,.2);
     preparePlans();
     t=1.16;
@@ -38,6 +37,7 @@ module.exports=async function testLoadout(page) {
     };
     const a=compare('compactCast'),b=compare('fullCast'),c=compare('compactCast');
     for(const s of coreSkills)saved.delete(s.id);
+    preparePlans();
     $('rotationCast').click();
     t=before;render();
     return [a.some((v,i)=>Math.abs(v-b[i])>80),a.every((v,i)=>v===c[i])];
@@ -109,10 +109,11 @@ module.exports=async function testLoadout(page) {
     [9001,5,310001,1000,3000,'charge',9001]]);
   const switched=await page.evaluate(()=>{
     $('compactCast').click();
+    if(!choices[1].check.disabled||current.skill.id!==9001)throw Error('lost full loadout');
     choices[1].check.click();
     $('rotationCast').click();
     return [$('count').textContent,choices[2].check.checked,...plans.map(p=>p.skill.id)];
   });
-  assert.deepEqual(switched,['4/4',false,310001,1000,2000,'charge',9001]);
+  assert.deepEqual(switched,['4/4',true,310001,1000,3000,'charge',9001]);
   console.log('PASS multi-skill timing, overlap, controls and four core slots plus independent weapon');
 };

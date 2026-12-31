@@ -85,7 +85,7 @@ function setupAttachments() {
   $('point').onchange=()=>{refresh();render();};
   $('sample').onchange=()=>{
     describe();
-    if($('sample').value){t=0;setPaused(false);}
+    if($('sample').value)replay();
     else render();
   };
   $('prevFrame').onclick=()=>jump(cycleTime()-1/30);

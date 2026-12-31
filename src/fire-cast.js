@@ -1,6 +1,6 @@
 'use strict';
 
-// Left palm in the right-facing skill2.2 clip. The registered weapon bone is the other hand.
+// The left palm casts the flame. The weapon bone belongs to the other hand.
 const fireCast=(()=>{
   const palm={bone:rig.bones.indexOf('zhujue_25')};
   const amber='#ff751c';
@@ -8,7 +8,7 @@ const fireCast=(()=>{
   const sweepStart=.075,sweepSpan=.163;
   const sweepAt=t=>1-(1-clamp(t))**1.8;
   function frame(p,pose,age) {
-    if(pose.key!==p.skill.clip)return null;
+    if(!p.skill.clips.includes(pose.key))return null;
     const hand=worldPoint(palm,pose);
     const f=(age-p.start)*pose.sheet.fps;
     const power=ease(age,0,.088)*(1-ease(age,.212,duration));

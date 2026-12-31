@@ -104,5 +104,29 @@ const compactEffects=(()=>{
     glint(x,y,4,-.36,rimPower*.58,color);
   }
   const stroke={frame,behind,inFront};
-  return {burst:stroke,pierce:stroke,charge:goldenCharge.cast};
+  const lightning={
+    duration:.30,
+    frame(p,pose,age) {
+      // Sample once at release. In a shared skill1 pose the fingers emerge one frame later.
+      const release=pose.key==='skill1'?5:4;
+      if(pose.frame<release)return;
+      const tip=fingertip({key:pose.key,frame:release});
+      const start=release/pose.sheet.fps;
+      const u=castFX.clamp((age-start)/(duration-start));
+      const head=tip.y-36-42*u*(2-u);
+      const tail=tip.y-60*ease(u,.08,.9)-10*ease(age,duration,this.duration);
+      return {x:tip.x,head,tail,seed:pose.frame*17,power:1-ease(age,start+.025,this.duration)};
+    },
+    behind({x,head,tail,seed,power},paired) {
+      // Keep the ends aligned while the middle folds back into a single kink.
+      const h=tail-head,bend=Math.min(9,h*.21);
+      const arc=[{x,y:tail},{x:x-bend,y:tail-h*.44},{x:x+bend*.2,y:tail-h*.57},{x,y:head}];
+      actors.save();
+      const width=paired ? 1.12 : 1.52;
+      const points=thunderCast.bolt(arc,seed,width,power);
+      ribbon(points,width*1.25,'#a6eaff',.26*power,'lighter');
+      actors.restore();
+    }
+  };
+  return {burst:stroke,pierce:stroke,lightning,charge:goldenCharge.cast};
 })();

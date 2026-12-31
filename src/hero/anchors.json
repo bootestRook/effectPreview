@@ -3,35 +3,35 @@
     "label": "右手武器",
     "key": "DM_ACTOR_R_WEAPON",
     "id": 12,
-    "bone": 55,
+    "bone": 48,
     "group": "角色骨骼"
   },
   {
     "label": "胸口",
     "key": "DM_ACTOR_BREAST",
     "id": 5,
-    "bone": 26,
+    "bone": 27,
     "group": "角色骨骼"
   },
   {
     "label": "头顶",
     "key": "DM_ACTOR_HEAD",
     "id": 6,
-    "bone": 25,
+    "bone": 26,
     "group": "角色骨骼"
   },
   {
     "label": "武器目标",
     "key": "DM_ACTOR_WEAPON_TARGET",
     "id": 13,
-    "bone": 57,
+    "bone": 49,
     "group": "角色骨骼"
   },
   {
     "label": "武器目标基点",
     "key": "DM_ACTOR_WEAPON_TARGET_BASE",
     "id": 14,
-    "bone": 79,
+    "bone": 71,
     "group": "角色骨骼"
   },
   {

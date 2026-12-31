@@ -10,7 +10,6 @@
     ],
     "mode": "burst",
     "flight": "fire",
-    "clip": "skill2.2",
     "group": "核心技能",
     "key": 1,
     "icon": "assets/hud/zd_cardskill_hqs_icon.png",
@@ -35,7 +34,10 @@
     "splashRadius": 0.7,
     "splashDelay": 0.0,
     "splashScale": 0.7,
-    "hit": "Effect/skill/lihuojue/eff_lihuojue_skill01_hit"
+    "hit": "Effect/skill/lihuojue/eff_lihuojue_skill01_hit",
+    "clips": [
+      "skill1"
+    ]
   },
   {
     "name": "玄冰刺",
@@ -48,7 +50,6 @@
     ],
     "mode": "pierce",
     "flight": "ice",
-    "clip": "skill2.2",
     "group": "核心技能",
     "key": 2,
     "icon": "assets/hud/zd_cardskill_hbs_icon.png",
@@ -73,7 +74,10 @@
     "slowMax": 0.2,
     "slowTime": 0.5,
     "hit": "Effect/skill/xuanbingci/eff_xuanbingci_skill01_hit2",
-    "hitLife": 0.5
+    "hitLife": 0.5,
+    "clips": [
+      "skill1"
+    ]
   },
   {
     "name": "天雷引",
@@ -86,7 +90,6 @@
     ],
     "mode": "lightning",
     "flight": null,
-    "clip": "skill2.2",
     "group": "核心技能",
     "key": 3,
     "icon": "assets/hud/zd_cardskill_lds_icon2.png",
@@ -112,7 +115,10 @@
     "strikeDelay": 0.4,
     "hit": "Effect/skill/tianleiyin/eff_tianleiyin_skill01_prepare01",
     "buff": 30111,
-    "shockLife": 1.0
+    "shockLife": 1.0,
+    "clips": [
+      "skill2"
+    ]
   },
   {
     "weaponRatio": 24,
@@ -125,13 +131,12 @@
     ],
     "group": "普通攻击",
     "key": 4,
-    "clip": "skill1.3",
     "mode": "basic",
     "flight": "blade",
     "icon": "assets/hud/zd_jq_skill_icon.png",
     "cd": 0.5,
     "cycle": 10,
-    "cast": 0.43333337,
+    "cast": 0.43333333333333335,
     "spawn": 2,
     "delay": 0.1,
     "search": 12.0,
@@ -152,7 +157,12 @@
     "flashLife": 1.0,
     "flashPoint": 201,
     "flashDelay": 0.02,
-    "flashBound": false
+    "flashBound": false,
+    "clips": [
+      "Attack1",
+      "Attack2",
+      "Attack3"
+    ]
   },
   {
     "id": "charge",
@@ -161,7 +171,9 @@
     "mode": "charge",
     "key": 5,
     "parts": [],
-    "clip": "skill2.2",
+    "clips": [
+      "skill2"
+    ],
     "icon": "warriorIcon",
     "textures": [
       "黄金力士原画/01-双手持矛冲锋.png",

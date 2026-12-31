@@ -1,4 +1,5 @@
 node_modules/
+/导出/
 /src/.work/
 /src/.impeccable/review/
 __pycache__/

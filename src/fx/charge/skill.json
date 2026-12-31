@@ -5,7 +5,7 @@
   "mode": "charge",
   "key": 5,
   "parts": [],
-  "clip": "skill2.2",
+  "clips": ["skill2"],
   "icon": "warriorIcon",
   "textures": [
     "黄金力士原画/01-双手持矛冲锋.png",
